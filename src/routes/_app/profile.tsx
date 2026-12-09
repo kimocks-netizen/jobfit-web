@@ -1,6 +1,7 @@
+import { Link } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Loader2, Plus, Save, X } from 'lucide-react'
+import { FileText, Info, Loader2, Plus, Save, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { mockProfile, delay } from '@/data/mock'
@@ -138,6 +139,18 @@ function ProfilePage() {
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
           Save Profile
         </button>
+      </div>
+
+      {/* CV source notice */}
+      <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 dark:border-brand-900/40 dark:bg-brand-900/20">
+        <Info size={15} className="mt-0.5 shrink-0 text-brand-500" />
+        <p className="text-xs text-brand-700 dark:text-brand-400">
+          Your profile is auto-populated from your CV when you upload or edit it. Edit your{' '}
+          <Link to="/cv" className="font-semibold underline underline-offset-2 hover:text-brand-900 dark:hover:text-brand-200">
+            <FileText size={11} className="inline mb-0.5" /> My CV
+          </Link>{' '}
+          to update the source, or adjust fields here manually.
+        </p>
       </div>
 
       {/* Personal info */}

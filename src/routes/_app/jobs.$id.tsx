@@ -123,7 +123,11 @@ function JobDetailPage() {
           <p className="font-semibold text-ink dark:text-slate-100">Tailor your CV for this job</p>
           <p className="text-sm text-slate-500 dark:text-slate-400">AI rewrites your CV to match this role in ~10 seconds</p>
         </div>
-        <Link to="/tailor" className="primary-button shrink-0">
+        <Link
+          to="/tailor"
+          search={{ jd: job.description, jobTitle: job.title, company: job.company }}
+          className="primary-button shrink-0"
+        >
           Tailor CV
         </Link>
       </div>
