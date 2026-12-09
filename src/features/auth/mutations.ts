@@ -44,7 +44,7 @@ export function useLogout() {
     },
     onSuccess: () => {
       clearAuth()
-      navigate({ to: '/login' })
+      navigate({ to: '/' })
     },
   })
 }

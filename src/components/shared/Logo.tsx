@@ -1,9 +1,11 @@
 import { BriefcaseBusiness } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
+import { useAuthStore } from '@/stores/useAuthStore'
 
 export function Logo() {
+  const isAuthenticated = useAuthStore(s => s.isAuthenticated)
   return (
-    <Link to="/" className="flex items-center gap-3">
+    <Link to={isAuthenticated ? '/dashboard' : '/'} className="flex items-center gap-3">
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white">
         <BriefcaseBusiness size={25} strokeWidth={2.5} />
       </div>
