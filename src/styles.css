@@ -1,0 +1,97 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+@variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-brand-50:  #EFF6FF;
+  --color-brand-100: #DBEAFE;
+  --color-brand-200: #BFDBFE;
+  --color-brand-300: #93C5FD;
+  --color-brand-400: #60A5FA;
+  --color-brand-500: #3B82F6;
+  --color-brand-600: #2563EB;
+  --color-brand-700: #1D4ED8;
+  --color-brand-800: #1E40AF;
+  --color-brand-900: #1E3A8A;
+
+  --color-success-50:  #ECFDF5;
+  --color-success-100: #D1FAE5;
+  --color-success-500: #10B981;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+
+  --color-ink:     #111827;
+  --color-muted:   #6B7280;
+  --color-surface: #F9FAFB;
+
+  --shadow-soft: 0 10px 35px rgba(37, 99, 235, 0.08);
+  --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --shadow-glow: 0 12px 35px rgba(37, 99, 235, 0.18);
+
+  --background-hero-gradient: linear-gradient(115deg, #EFF6FF 0%, #FFFFFF 48%, #DBEAFE 100%);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #ffffff;
+  color: #111827;
+  transition: background 0.2s, color 0.2s;
+}
+.dark body {
+  background: #0f172a;
+  color: #f1f5f9;
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+::selection { background: #dbeafe; color: #1d4ed8; }
+
+/* ── Utilities ────────────────────────────────────────────────────────────── */
+@layer utilities {
+  .bg-hero-gradient {
+    background: var(--background-hero-gradient);
+  }
+}
+
+/* ── Components ───────────────────────────────────────────────────────────── */
+@layer components {
+  .container-width {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .section-padding {
+    @apply py-16 sm:py-20;
+  }
+
+  .primary-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-full
+      bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white
+      transition hover:-translate-y-0.5 hover:bg-brand-700
+      focus:outline-none focus:ring-4 focus:ring-brand-100;
+  }
+
+  .secondary-button {
+    @apply inline-flex items-center justify-center gap-2 rounded-full
+      border border-brand-200 bg-white px-6 py-3.5 text-sm
+      font-semibold text-ink transition hover:bg-brand-50
+      focus:outline-none focus:ring-4 focus:ring-brand-100
+      dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100
+      dark:hover:bg-slate-700;
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-brand-100 bg-white shadow-card
+      dark:border-slate-700 dark:bg-slate-800;
+  }
+}
