@@ -13,10 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AppApplicationsRouteImport } from './routes/_app/applications'
 import { Route as AppCvRouteImport } from './routes/_app/cv'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppJobsRouteImport } from './routes/_app/jobs'
+import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AppTailorRouteImport } from './routes/_app/tailor'
+import { Route as AppTendersRouteImport } from './routes/_app/tenders'
 import { Route as AppJobsIdRouteImport } from './routes/_app/jobs.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -38,6 +41,11 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppApplicationsRoute = AppApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCvRoute = AppCvRouteImport.update({
   id: '/cv',
   path: '/cv',
@@ -53,9 +61,19 @@ const AppJobsRoute = AppJobsRouteImport.update({
   path: '/jobs',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTailorRoute = AppTailorRouteImport.update({
   id: '/tailor',
   path: '/tailor',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTendersRoute = AppTendersRouteImport.update({
+  id: '/tenders',
+  path: '/tenders',
   getParentRoute: () => AppRoute,
 } as any)
 const AppJobsIdRoute = AppJobsIdRouteImport.update({
@@ -68,20 +86,26 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/applications': typeof AppApplicationsRoute
   '/cv': typeof AppCvRoute
   '/dashboard': typeof AppDashboardRoute
   '/jobs': typeof AppJobsRouteWithChildren
+  '/profile': typeof AppProfileRoute
   '/tailor': typeof AppTailorRoute
+  '/tenders': typeof AppTendersRoute
   '/jobs/$id': typeof AppJobsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/applications': typeof AppApplicationsRoute
   '/cv': typeof AppCvRoute
   '/dashboard': typeof AppDashboardRoute
   '/jobs': typeof AppJobsRouteWithChildren
+  '/profile': typeof AppProfileRoute
   '/tailor': typeof AppTailorRoute
+  '/tenders': typeof AppTendersRoute
   '/jobs/$id': typeof AppJobsIdRoute
 }
 export interface FileRoutesById {
@@ -90,10 +114,13 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/_app/applications': typeof AppApplicationsRoute
   '/_app/cv': typeof AppCvRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/jobs': typeof AppJobsRouteWithChildren
+  '/_app/profile': typeof AppProfileRoute
   '/_app/tailor': typeof AppTailorRoute
+  '/_app/tenders': typeof AppTendersRoute
   '/_app/jobs/$id': typeof AppJobsIdRoute
 }
 export interface FileRouteTypes {
@@ -102,20 +129,26 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/applications'
     | '/cv'
     | '/dashboard'
     | '/jobs'
+    | '/profile'
     | '/tailor'
+    | '/tenders'
     | '/jobs/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
     | '/register'
+    | '/applications'
     | '/cv'
     | '/dashboard'
     | '/jobs'
+    | '/profile'
     | '/tailor'
+    | '/tenders'
     | '/jobs/$id'
   id:
     | '__root__'
@@ -123,10 +156,13 @@ export interface FileRouteTypes {
     | '/_app'
     | '/login'
     | '/register'
+    | '/_app/applications'
     | '/_app/cv'
     | '/_app/dashboard'
     | '/_app/jobs'
+    | '/_app/profile'
     | '/_app/tailor'
+    | '/_app/tenders'
     | '/_app/jobs/$id'
   fileRoutesById: FileRoutesById
 }
@@ -167,6 +203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/applications': {
+      id: '/_app/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof AppApplicationsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/cv': {
       id: '/_app/cv'
       path: '/cv'
@@ -188,11 +231,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppJobsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/tailor': {
       id: '/_app/tailor'
       path: '/tailor'
       fullPath: '/tailor'
       preLoaderRoute: typeof AppTailorRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tenders': {
+      id: '/_app/tenders'
+      path: '/tenders'
+      fullPath: '/tenders'
+      preLoaderRoute: typeof AppTendersRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/jobs/$id': {
@@ -217,17 +274,23 @@ const AppJobsRouteWithChildren =
   AppJobsRoute._addFileChildren(AppJobsRouteChildren)
 
 interface AppRouteChildren {
+  AppApplicationsRoute: typeof AppApplicationsRoute
   AppCvRoute: typeof AppCvRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppJobsRoute: typeof AppJobsRouteWithChildren
+  AppProfileRoute: typeof AppProfileRoute
   AppTailorRoute: typeof AppTailorRoute
+  AppTendersRoute: typeof AppTendersRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppApplicationsRoute: AppApplicationsRoute,
   AppCvRoute: AppCvRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppJobsRoute: AppJobsRouteWithChildren,
+  AppProfileRoute: AppProfileRoute,
   AppTailorRoute: AppTailorRoute,
+  AppTendersRoute: AppTendersRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
