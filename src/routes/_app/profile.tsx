@@ -109,14 +109,17 @@ function ProfilePage() {
     setForm(f => f ? { ...f, [k]: v } : f)
 
   function removeFromList(key: 'job_titles' | 'skills' | 'certifications' | 'preferred_locations' | 'avoid_keywords', i: number) {
+    if (!form) return
     set(key, (form[key] as string[]).filter((_, idx) => idx !== i) as UserProfile[typeof key])
   }
 
   function addToList(key: 'job_titles' | 'skills' | 'certifications' | 'preferred_locations' | 'avoid_keywords', v: string) {
+    if (!form) return
     set(key, [...(form[key] as string[]), v] as UserProfile[typeof key])
   }
 
   function toggleWorkMode(mode: WorkMode) {
+    if (!form) return
     const current = form.work_modes
     set('work_modes', current.includes(mode) ? current.filter(m => m !== mode) : [...current, mode])
   }
