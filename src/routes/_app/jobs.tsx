@@ -16,7 +16,7 @@ function JobsPage() {
   const [location, setLocation] = useState('')
   const [workMode, setWorkMode] = useState('')
 
-  const { data: jobs, isLoading } = useJobs()
+  const { data: jobs = [], isLoading } = useJobs()
   const { mutate: triggerSearch, isPending: isSearching } = useTriggerSearch()
   const { data: session } = useSearchSession(sessionId)
 

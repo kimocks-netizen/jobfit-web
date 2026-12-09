@@ -1,33 +1,27 @@
-import { mockJobs, delay } from '@/data/mock'
+import { api } from '@/lib/api-client'
 import type { JobResult, SearchSession } from '@/types'
 
-export async function getJobs(): Promise<JobResult[]> {
-  await delay()
-  return mockJobs
+interface JobsResponse { data: JobResult[]; total: number; offset: number }
+interface SessionResponse extends SearchSession {}
+
+export const getJobs = (params?: { fit_threshold?: number; work_mode?: string }): Promise<JobResult[]> => {
+  const qs = new URLSearchParams()
+  if (params?.fit_threshold) qs.set('fit_threshold', String(params.fit_threshold))
+  if (params?.work_mode) qs.set('work_mode', params.work_mode)
+  const query = qs.toString() ? `?${qs}` : ''
+  return api.get<JobsResponse>(`/jobs${query}`).then(r => r.data)
 }
 
-export async function getJob(id: string): Promise<JobResult> {
-  await delay(300)
-  const job = mockJobs.find((j) => j.id === id)
-  if (!job) throw new Error('Job not found')
-  return job
-}
+export const getJob = (id: string): Promise<JobResult> =>
+  api.get(`/jobs/${id}`)
 
-export async function triggerSearch(_body: unknown): Promise<{ session_id: string }> {
-  await delay(800)
-  return { session_id: 'sess_mock_01' }
-}
+export const triggerSearch = (body: {
+  query: string
+  location?: string
+  work_mode?: string
+  fit_threshold?: number
+}): Promise<{ session_id: string; message: string }> =>
+  api.post('/jobs/search', body)
 
-export async function getSession(_sessionId: string): Promise<SearchSession> {
-  await delay(300)
-  return {
-    id: 'sess_mock_01',
-    status: 'completed',
-    jobs_fetched: 42,
-    jobs_scored: 18,
-    jobs_shown: 5,
-    triggered_at: new Date().toISOString(),
-    completed_at: new Date().toISOString(),
-    error: null,
-  }
-}
+export const getSession = (sessionId: string): Promise<SessionResponse> =>
+  api.get(`/jobs/session/${sessionId}`)

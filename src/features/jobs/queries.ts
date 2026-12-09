@@ -8,8 +8,8 @@ export const jobKeys = {
   session: (id: string) => [...jobKeys.all, 'session', id] as const,
 }
 
-export const useJobs = () =>
-  useQuery({ queryKey: jobKeys.list(), queryFn: getJobs })
+export const useJobs = (params?: { fit_threshold?: number; work_mode?: string }) =>
+  useQuery({ queryKey: [...jobKeys.list(), params], queryFn: () => getJobs(params) })
 
 export const useJob = (id: string) =>
   useQuery({ queryKey: jobKeys.detail(id), queryFn: () => getJob(id), enabled: !!id })

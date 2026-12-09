@@ -4,6 +4,8 @@ import { toast } from 'sonner'
 import { login, register, logout } from './api'
 import { useAuthStore } from '@/stores/useAuthStore'
 
+const REFRESH_KEY = 'jobfit_refresh'
+
 export function useLogin() {
   const { setAuth } = useAuthStore()
   const navigate = useNavigate()
@@ -36,7 +38,10 @@ export function useLogout() {
   const { logout: clearAuth } = useAuthStore()
   const navigate = useNavigate()
   return useMutation({
-    mutationFn: logout,
+    mutationFn: () => {
+      const refresh_token = localStorage.getItem(REFRESH_KEY) ?? ''
+      return logout(refresh_token)
+    },
     onSuccess: () => {
       clearAuth()
       navigate({ to: '/login' })

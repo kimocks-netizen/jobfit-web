@@ -47,7 +47,7 @@ function RegisterPage() {
               <input
                 {...register('full_name')}
                 type="text"
-                placeholder="Bryne Madzivire"
+                placeholder="Your Name"
                 autoComplete="name"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-ink outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-brand-900"
               />

@@ -2,37 +2,12 @@ import { Link } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { FileText, Info, Loader2, Plus, Save, X } from 'lucide-react'
-import { toast } from 'sonner'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { mockProfile, delay } from '@/data/mock'
 import type { UserProfile, WorkMode } from '@/types'
+import { useProfile, useUpdateProfile } from '@/features/profile'
 
 export const Route = createFileRoute('/_app/profile')({
   component: ProfilePage,
 })
-
-// ── Mock feature (swap for real API later) ────────────────────────────────────
-let _profile = { ...mockProfile }
-
-function useProfile() {
-  return useQuery({
-    queryKey: ['profile'],
-    queryFn: async (): Promise<UserProfile> => { await delay(); return _profile },
-  })
-}
-
-function useUpdateProfile() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async (data: Partial<UserProfile>): Promise<UserProfile> => {
-      await delay(600)
-      _profile = { ..._profile, ...data }
-      return _profile
-    },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['profile'] }); toast.success('Profile saved') },
-    onError: () => toast.error('Failed to save profile'),
-  })
-}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
@@ -98,7 +73,6 @@ function ProfilePage() {
 
   const [form, setForm] = useState<UserProfile | null>(null)
 
-  // Initialise form once profile loads
   if (profile && !form) setForm({ ...profile })
 
   if (isLoading || !form) {
@@ -126,7 +100,6 @@ function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold text-ink dark:text-slate-100">Profile</h1>
@@ -134,17 +107,12 @@ function ProfilePage() {
             JobFit AI uses your profile to score and match jobs
           </p>
         </div>
-        <button
-          onClick={() => save(form)}
-          disabled={saving}
-          className="primary-button"
-        >
+        <button onClick={() => save(form)} disabled={saving} className="primary-button">
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
           Save Profile
         </button>
       </div>
 
-      {/* CV source notice */}
       <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 dark:border-brand-900/40 dark:bg-brand-900/20">
         <Info size={15} className="mt-0.5 shrink-0 text-brand-500" />
         <p className="text-xs text-brand-700 dark:text-brand-400">
@@ -156,7 +124,6 @@ function ProfilePage() {
         </p>
       </div>
 
-      {/* Personal info */}
       <SectionCard title="Personal Info">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -179,7 +146,6 @@ function ProfilePage() {
         </div>
       </SectionCard>
 
-      {/* Job preferences */}
       <SectionCard title="Job Preferences">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -222,7 +188,6 @@ function ProfilePage() {
             />
           </div>
         </div>
-
         <div className="mt-4">
           <label className="mb-2 block text-xs font-medium text-slate-500">Work Modes</label>
           <div className="flex gap-2">
@@ -243,55 +208,25 @@ function ProfilePage() {
         </div>
       </SectionCard>
 
-      {/* Target job titles */}
       <SectionCard title="Target Job Titles">
-        <TagList
-          items={form.job_titles}
-          onRemove={i => removeFromList('job_titles', i)}
-          onAdd={v => addToList('job_titles', v)}
-          placeholder="e.g. AI Engineer"
-        />
+        <TagList items={form.job_titles} onRemove={i => removeFromList('job_titles', i)} onAdd={v => addToList('job_titles', v)} placeholder="e.g. AI Engineer" />
       </SectionCard>
 
-      {/* Preferred locations */}
       <SectionCard title="Preferred Locations">
-        <TagList
-          items={form.preferred_locations}
-          onRemove={i => removeFromList('preferred_locations', i)}
-          onAdd={v => addToList('preferred_locations', v)}
-          placeholder="e.g. Johannesburg"
-        />
+        <TagList items={form.preferred_locations} onRemove={i => removeFromList('preferred_locations', i)} onAdd={v => addToList('preferred_locations', v)} placeholder="e.g. Johannesburg" />
       </SectionCard>
 
-      {/* Skills */}
       <SectionCard title="Skills">
-        <TagList
-          items={form.skills}
-          onRemove={i => removeFromList('skills', i)}
-          onAdd={v => addToList('skills', v)}
-          placeholder="e.g. FastAPI"
-        />
+        <TagList items={form.skills} onRemove={i => removeFromList('skills', i)} onAdd={v => addToList('skills', v)} placeholder="e.g. FastAPI" />
       </SectionCard>
 
-      {/* Certifications */}
       <SectionCard title="Certifications">
-        <TagList
-          items={form.certifications}
-          onRemove={i => removeFromList('certifications', i)}
-          onAdd={v => addToList('certifications', v)}
-          placeholder="e.g. AWS Certified Developer"
-        />
+        <TagList items={form.certifications} onRemove={i => removeFromList('certifications', i)} onAdd={v => addToList('certifications', v)} placeholder="e.g. AWS Certified Developer" />
       </SectionCard>
 
-      {/* Avoid keywords */}
       <SectionCard title="Avoid Keywords">
         <p className="mb-3 text-xs text-slate-400">Jobs containing these keywords will be ranked lower or hidden.</p>
-        <TagList
-          items={form.avoid_keywords}
-          onRemove={i => removeFromList('avoid_keywords', i)}
-          onAdd={v => addToList('avoid_keywords', v)}
-          placeholder="e.g. call centre"
-        />
+        <TagList items={form.avoid_keywords} onRemove={i => removeFromList('avoid_keywords', i)} onAdd={v => addToList('avoid_keywords', v)} placeholder="e.g. call centre" />
       </SectionCard>
     </div>
   )
