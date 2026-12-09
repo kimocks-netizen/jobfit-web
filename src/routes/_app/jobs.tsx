@@ -24,6 +24,7 @@ function JobsPage() {
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault()
+    if (!query.trim()) return
     triggerSearch(
       { query, location, work_mode: workMode },
       { onSuccess: (d) => setSessionId(d.session_id) }
