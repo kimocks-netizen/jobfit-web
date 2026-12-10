@@ -163,7 +163,8 @@ function ProfilePage() {
           save(form)
         }} disabled={saving} className="primary-button">
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-          Save Profile
+          <span className="hidden sm:inline">Save Profile</span>
+          <span className="sm:hidden">Save</span>
         </button>
       </div>
 
