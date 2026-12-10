@@ -54,15 +54,13 @@ export function JobCard({ job, onClick }: { job: JobResult; onClick: () => void 
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
-        {job.location && <span className="flex items-center gap-1"><MapPin size={13} /> {job.location}</span>}
-        {job.work_mode && <span className="flex items-center gap-1"><Briefcase size={13} /> {job.work_mode}</span>}
-        {salary && <span className="flex items-center gap-1"><Clock size={13} /> {salary}</span>}
+      <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
+        {job.location && <span className="flex items-center gap-1 truncate max-w-[140px]"><MapPin size={12} /> <span className="truncate">{job.location}</span></span>}
+        {job.work_mode && <span className="flex items-center gap-1"><Briefcase size={12} /> {job.work_mode}</span>}
+        {salary && <span className="flex items-center gap-1"><Clock size={12} /> {salary}</span>}
       </div>
 
-      <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
-        {job.fit_score?.recommendation}
-      </p>
+
     </article>
   )
 }

@@ -47,7 +47,7 @@ export function JobModal({ jobId, onClose }: Props) {
       />
 
       {/* Drawer */}
-      <div className={`relative z-10 w-[80vw] h-full overflow-y-auto bg-surface dark:bg-slate-900 shadow-2xl transition-transform duration-300 ease-out ${visible ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div className={`relative z-10 w-full md:w-[80vw] h-full overflow-y-auto bg-surface dark:bg-slate-900 shadow-2xl transition-transform duration-300 ease-out ${visible ? 'translate-x-0' : 'translate-x-full'}`}>
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 bg-surface dark:bg-slate-900 px-6 py-4">
           <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Job Detail</p>
@@ -110,7 +110,7 @@ export function JobModal({ jobId, onClose }: Props) {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-900/20 dark:text-brand-400">
+                <div className="rounded-xl bg-brand-50 px-4 py-3 text-xs font-medium text-brand-700 line-clamp-2 dark:bg-brand-900/20 dark:text-brand-400">
                   {job.fit_score.recommendation}
                 </div>
               </>
@@ -143,8 +143,8 @@ export function JobModal({ jobId, onClose }: Props) {
                   <h3 className="mb-3 font-bold text-ink dark:text-slate-100">Why you're a fit</h3>
                   <ul className="space-y-2">
                     {job.fit_score.why_fit.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
-                        <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-500" /> {item}
+                      <li key={item} className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-emerald-500" /> {item}
                       </li>
                     ))}
                   </ul>
@@ -154,13 +154,13 @@ export function JobModal({ jobId, onClose }: Props) {
                   {job.fit_score.gaps.length > 0 ? (
                     <ul className="space-y-2">
                       {job.fit_score.gaps.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
-                          <XCircle size={15} className="mt-0.5 shrink-0 text-amber-500" /> {item}
+                        <li key={item} className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+                          <XCircle size={13} className="mt-0.5 shrink-0 text-amber-500" /> {item}
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-sm text-slate-400">No significant gaps.</p>
+                    <p className="text-xs text-slate-400">No significant gaps.</p>
                   )}
                 </div>
               </div>

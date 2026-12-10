@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
-import { ArrowUpDown, ChevronLeft, ChevronRight, Loader2, MapPin, Search, Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Loader2, MapPin, Search, Star } from 'lucide-react'
 import { useJobs } from '@/features/jobs/queries'
 import { useTriggerSearch } from '@/features/jobs/mutations'
 import { useSearchSession } from '@/features/jobs/queries'
@@ -69,15 +69,15 @@ function JobsPage() {
       </div>
 
       {/* Search form */}
-      <form onSubmit={handleSearch} className="surface-card p-5">
+      <form onSubmit={handleSearch} className="surface-card p-4">
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="relative">
+          <div className="relative sm:col-span-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Job title or keyword"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-4 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
           <div className="relative">
@@ -86,13 +86,13 @@ function JobsPage() {
               value={location}
               onChange={e => setLocation(e.target.value)}
               placeholder="Location"
-              className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-4 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-4 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
           <select
             value={workMode}
             onChange={e => setWorkMode(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="">All work modes</option>
             <option value="remote">Remote</option>
@@ -100,9 +100,9 @@ function JobsPage() {
             <option value="onsite">Onsite</option>
           </select>
         </div>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-400">Show</span>
+            <span className="hidden text-xs text-slate-400 sm:inline">Show</span>
             <select
               value={pageSize}
               onChange={e => { setPageSize(Number(e.target.value)); setPage(1) }}
@@ -113,10 +113,10 @@ function JobsPage() {
               ))}
             </select>
           </div>
-          <button type="submit" disabled={isSearching || isRunning} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50">
+          <button type="submit" disabled={isSearching || isRunning} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50">
             {isSearching || isRunning
-              ? <><Loader2 size={16} className="animate-spin" /> Scanning…</>
-              : <><Search size={16} /> Search Jobs</>}
+              ? <><Loader2 size={14} className="animate-spin" /> Scanning…</>
+              : <><Search size={14} /> Search Jobs</>}
           </button>
         </div>
       </form>
@@ -144,29 +144,27 @@ function JobsPage() {
       ) : jobs.length > 0 ? (
         <div className="space-y-4">
           {/* Sort + count bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {sorted.length} match{sorted.length !== 1 ? 'es' : ''} found
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 onClick={() => { setStarredOnly(s => !s); setPage(1) }}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
                   starredOnly
                     ? 'bg-amber-400 text-white'
                     : 'border border-slate-200 text-slate-500 hover:border-amber-300 dark:border-slate-700 dark:text-slate-400'
                 }`}
               >
-                <Star size={12} fill={starredOnly ? 'currentColor' : 'none'} /> Starred
+                <Star size={11} fill={starredOnly ? 'currentColor' : 'none'} /> Starred
               </button>
               <span className="text-slate-200 dark:text-slate-700">|</span>
-              <ArrowUpDown size={14} className="text-slate-400" />
-              <span className="text-xs text-slate-400">Sort by</span>
               {(['best_fit', 'latest', 'salary'] as SortKey[]).map(k => (
                 <button
                   key={k}
                   onClick={() => changeSort(k)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  className={`rounded-full px-2.5 py-1 text-xs font-semibold transition ${
                     sort === k
                       ? 'bg-brand-600 text-white'
                       : 'border border-slate-200 text-slate-500 hover:border-brand-300 dark:border-slate-700 dark:text-slate-400'
@@ -196,19 +194,25 @@ function JobsPage() {
                 <ChevronLeft size={16} />
               </button>
 
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                <button
-                  key={p}
-                  onClick={() => setPage(p)}
-                  className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold transition ${
-                    p === page
-                      ? 'bg-brand-600 text-white'
-                      : 'border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  {p}
-                </button>
-              ))}
+              {/* Desktop: numbered buttons */}
+              <div className="hidden sm:flex items-center gap-2">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
+                  <button
+                    key={p}
+                    onClick={() => setPage(p)}
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold transition ${
+                      p === page
+                        ? 'bg-brand-600 text-white'
+                        : 'border border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+
+              {/* Mobile: x/y */}
+              <span className="sm:hidden text-sm font-semibold text-slate-600 dark:text-slate-300">{page}/{totalPages}</span>
 
               <button
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
@@ -218,9 +222,7 @@ function JobsPage() {
                 <ChevronRight size={16} />
               </button>
 
-              <span className="ml-2 text-xs text-slate-400">
-                Page {page} of {totalPages}
-              </span>
+              <span className="ml-1 hidden sm:inline text-xs text-slate-400">Page {page} of {totalPages}</span>
             </div>
           )}
         </div>

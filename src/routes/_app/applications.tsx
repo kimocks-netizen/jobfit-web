@@ -220,7 +220,7 @@ function ApplicationsPage() {
         ))}
       </div>
 
-      {/* Table */}
+      {/* List */}
       {isLoading ? (
         <div className="flex justify-center py-16"><Loader2 size={24} className="animate-spin text-brand-500" /></div>
       ) : filtered.length === 0 ? (
@@ -230,66 +230,111 @@ function ApplicationsPage() {
           <p className="mt-1 text-sm text-slate-400">Add one to start tracking</p>
         </div>
       ) : (
-        <div className="surface-card overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-100 dark:border-slate-800">
-                {['Role', 'Status', 'Applied', 'Follow-up', 'Salary', ''].map(h => (
-                  <th key={h} className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
-              {filtered.map(app => (
-                <tr key={app.id} className="group hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                  <td className="px-5 py-4">
-                    <p className="font-semibold text-ink dark:text-slate-100">{app.job_title}</p>
+        <>
+          {/* Mobile cards */}
+          <div className="space-y-3 md:hidden">
+            {filtered.map(app => (
+              <div key={app.id} className="surface-card p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-ink dark:text-slate-100">{app.job_title}</p>
                     <p className="text-xs text-slate-400">{app.company}</p>
-                  </td>
-                  <td className="px-5 py-4">
-                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold capitalize ${STATUS_STYLE[app.status]}`}>
-                      {app.status}
+                  </div>
+                  <span className={`shrink-0 inline-flex rounded-full px-2.5 py-1 text-xs font-bold capitalize ${STATUS_STYLE[app.status]}`}>
+                    {app.status}
+                  </span>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                  <span>Applied {fmt(app.applied_date)}</span>
+                  {app.follow_up_date && (
+                    <span className={`flex items-center gap-1 ${isOverdue(app.follow_up_date) ? 'text-red-500' : ''}`}>
+                      <Calendar size={11} /> Follow-up {fmt(app.follow_up_date)}
                     </span>
-                  </td>
-                  <td className="px-5 py-4 text-xs text-slate-500 dark:text-slate-400">
-                    {fmt(app.applied_date)}
-                  </td>
-                  <td className="px-5 py-4">
-                    {app.follow_up_date ? (
-                      <span className={`inline-flex items-center gap-1 text-xs font-medium ${isOverdue(app.follow_up_date) ? 'text-red-500' : 'text-slate-500 dark:text-slate-400'}`}>
-                        <Calendar size={12} />
-                        {fmt(app.follow_up_date)}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-slate-300 dark:text-slate-600">—</span>
-                    )}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-slate-500 dark:text-slate-400">
-                    {app.salary_offered ? `R ${app.salary_offered.toLocaleString()}` : '—'}
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="flex items-center justify-end gap-1 opacity-0 transition group-hover:opacity-100">
-                      {app.apply_url && (
-                        <a href={app.apply_url} target="_blank" rel="noopener noreferrer"
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-700">
-                          <ExternalLink size={14} />
-                        </a>
-                      )}
-                      <button onClick={() => openEdit(app)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-700">
-                        <ChevronRight size={14} />
-                      </button>
-                      <button onClick={() => setDeleteId(app.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20">
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
+                  )}
+                  {app.salary_offered && <span>R {app.salary_offered.toLocaleString()}</span>}
+                </div>
+                <div className="mt-3 flex items-center gap-2">
+                  {app.apply_url && (
+                    <a href={app.apply_url} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300">
+                      <ExternalLink size={12} /> Apply link
+                    </a>
+                  )}
+                  <button onClick={() => openEdit(app)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300">
+                    <ChevronRight size={12} /> Edit
+                  </button>
+                  <button onClick={() => setDeleteId(app.id)}
+                    className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20">
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop table */}
+          <div className="surface-card hidden overflow-hidden md:block">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 dark:border-slate-800">
+                  {['Role', 'Status', 'Applied', 'Follow-up', 'Salary', ''].map(h => (
+                    <th key={h} className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-400">{h}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                {filtered.map(app => (
+                  <tr key={app.id} className="group hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                    <td className="px-5 py-4">
+                      <p className="font-semibold text-ink dark:text-slate-100">{app.job_title}</p>
+                      <p className="text-xs text-slate-400">{app.company}</p>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold capitalize ${STATUS_STYLE[app.status]}`}>
+                        {app.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4 text-xs text-slate-500 dark:text-slate-400">
+                      {fmt(app.applied_date)}
+                    </td>
+                    <td className="px-5 py-4">
+                      {app.follow_up_date ? (
+                        <span className={`inline-flex items-center gap-1 text-xs font-medium ${isOverdue(app.follow_up_date) ? 'text-red-500' : 'text-slate-500 dark:text-slate-400'}`}>
+                          <Calendar size={12} />
+                          {fmt(app.follow_up_date)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-slate-300 dark:text-slate-600">—</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4 text-xs text-slate-500 dark:text-slate-400">
+                      {app.salary_offered ? `R ${app.salary_offered.toLocaleString()}` : '—'}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-end gap-1 opacity-0 transition group-hover:opacity-100">
+                        {app.apply_url && (
+                          <a href={app.apply_url} target="_blank" rel="noopener noreferrer"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-700">
+                            <ExternalLink size={14} />
+                          </a>
+                        )}
+                        <button onClick={() => openEdit(app)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-brand-600 dark:hover:bg-slate-700">
+                          <ChevronRight size={14} />
+                        </button>
+                        <button onClick={() => setDeleteId(app.id)}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/20">
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {/* Create / Edit dialog */}

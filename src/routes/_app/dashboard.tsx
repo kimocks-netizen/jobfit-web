@@ -47,16 +47,16 @@ function Dashboard() {
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="surface-card p-5">
+          <div key={label} className="surface-card p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
-                <p className="mt-1 text-3xl font-extrabold text-ink dark:text-slate-100">{value}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+                <p className="mt-1 text-2xl font-extrabold text-ink dark:text-slate-100">{value}</p>
               </div>
-              <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${color}`}>
-                <Icon size={22} />
+              <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${color}`}>
+                <Icon size={18} />
               </div>
             </div>
           </div>

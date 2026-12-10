@@ -324,14 +324,14 @@ function TailorPage() {
 
       {/* History */}
       {history && history.filter(cv => cv.id !== result?.id).length > 0 && (
-        <div className="surface-card p-6">
-          <h2 className="mb-4 font-bold text-ink dark:text-slate-100">Previous tailored CVs</h2>
-          <div className="space-y-2">
+        <div className="surface-card p-0 md:p-6">
+          <h2 className="mb-4 font-bold text-ink dark:text-slate-100 px-4 pt-4 md:px-0 md:pt-0">Previous tailored CVs</h2>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 md:divide-y-0 md:space-y-2">
             {history.filter(cv => cv.id !== result?.id).map(cv => (
-              <div key={cv.id} className="rounded-xl border border-slate-100 dark:border-slate-700">
+              <div key={cv.id} className="md:rounded-xl md:border md:border-slate-100 dark:md:border-slate-700">
                 <button
                   onClick={() => setExpanded(expanded === cv.id ? null : cv.id)}
-                  className="flex w-full items-center justify-between px-4 py-3 text-left"
+                  className="flex w-full items-center justify-between px-4 py-3.5 text-left"
                 >
                   <div>
                     <p className="text-sm font-semibold text-ink dark:text-slate-100">
