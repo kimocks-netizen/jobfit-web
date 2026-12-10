@@ -2,10 +2,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ChevronDown, ChevronUp, Copy, Download, Edit3, Loader2, Save, Sparkles, SplitSquareHorizontal, Trash2, X, XCircle } from 'lucide-react'
+import { ChevronDown, ChevronUp, Copy, Download, Edit3, ExternalLink, Loader2, Save, Sparkles, SplitSquareHorizontal, Trash2, X, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTailoredCVs, useTailorCV, useDeleteTailoredCV, useUpdateTailoredCV } from '@/features/tailor/mutations'
 import { useCV } from '@/features/cv'
+import { useProfile } from '@/features/profile'
 import type { TailoredCV } from '@/types'
 
 export const Route = createFileRoute('/_app/tailor')({
@@ -13,6 +14,7 @@ export const Route = createFileRoute('/_app/tailor')({
     jd:       typeof s.jd       === 'string' ? s.jd       : '',
     jobTitle: typeof s.jobTitle === 'string' ? s.jobTitle : '',
     company:  typeof s.company  === 'string' ? s.company  : '',
+    applyUrl: typeof s.applyUrl === 'string' ? s.applyUrl : '',
   }),
   component: TailorPage,
 })
@@ -90,9 +92,9 @@ const proseCls = `prose prose-sm max-w-none [&_p]:text-justify [&_li]:text-justi
   prose-li:text-xs prose-li:text-slate-600 prose-li:leading-relaxed prose-li:marker:text-brand-500
   prose-strong:text-slate-800 prose-strong:font-semibold`
 
-function CVSheet({ content }: { content: string }) {
+function CVSheet({ content, profile, subtitle }: { content: string; profile?: ReturnType<typeof useProfile>['data']; subtitle?: string }) {
   return (
-    <div className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-white shadow-xl" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-white text-slate-900 shadow-xl" style={{ fontFamily: 'Inter, system-ui, sans-serif', colorScheme: 'light' }}>
       {/* Header banner — same as /cv */}
       <div className="relative overflow-hidden" style={{ minHeight: '120px' }}>
         <img
@@ -102,20 +104,17 @@ function CVSheet({ content }: { content: string }) {
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div className="relative z-10 px-8 py-6 text-center text-black">
-          <h2 className="text-2xl font-black tracking-tight">Bryne T. Chikomo</h2>
-          <p className="mt-0.5 text-sm font-bold text-black/75">
-            AI Engineer · Full-Stack Software Engineer · Cloud & Data
-          </p>
+          <h2 className="text-2xl font-black tracking-tight">{profile?.full_name ?? ''}</h2>
+          {(() => {
+            const line = subtitle ?? profile?.job_titles?.slice(0, 4).join(' · ')
+            return line ? <p className="mt-0.5 text-sm font-bold text-black/75">{line}</p> : null
+          })()}
           <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs font-medium text-black/60">
-            <span>Pretoria, South Africa</span>
-            <span>·</span>
-            <span>kimocks12@gmail.com</span>
-            <span>·</span>
-            <a href="https://github.com/kimocks-netizen" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">GitHub</a>
-            <span>·</span>
-            <a href="https://linkedin.com/in/brynetinashechikomo" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">LinkedIn</a>
-            <span>·</span>
-            <a href="https://bryne-portfolio.vercel.app" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">Portfolio</a>
+            {profile?.location && <span>{profile.location}</span>}
+            {profile?.email && <><span>·</span><span>{profile.email}</span></>}
+            {profile?.github_url && <><span>·</span><a href={profile.github_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">GitHub</a></>}
+            {profile?.linkedin_url && <><span>·</span><a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">LinkedIn</a></>}
+            {profile?.portfolio_url && <><span>·</span><a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">Portfolio</a></>}
           </div>
         </div>
       </div>
@@ -128,7 +127,7 @@ function CVSheet({ content }: { content: string }) {
   )
 }
 
-function A4CV({ cv, originalContent }: { cv: TailoredCV; originalContent?: string }) {
+function A4CV({ cv, originalContent, profile, applyUrl }: { cv: TailoredCV; originalContent?: string; profile?: ReturnType<typeof useProfile>['data']; applyUrl?: string }) {
   const [editing, setEditing]   = useState(false)
   const [draft, setDraft]       = useState(cv.cv_content)
   const [comparing, setComparing] = useState(false)
@@ -144,58 +143,63 @@ function A4CV({ cv, originalContent }: { cv: TailoredCV; originalContent?: strin
   return (
     <div className="space-y-3">
       {/* Action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-ink dark:text-slate-100">
-          {cv.job_title ?? 'Tailored CV'}{cv.company ? ` — ${cv.company}` : ''}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          {!editing ? (
-            <>
-              {originalContent && (
-                <button
-                  onClick={() => setComparing(c => !c)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${comparing ? 'border-brand-400 bg-brand-50 text-brand-700 dark:bg-brand-900/20' : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'}`}
-                >
-                  <SplitSquareHorizontal size={13} /> {comparing ? 'Hide compare' : 'Compare'}
-                </button>
-              )}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {!editing ? (
+          <>
+            {originalContent && (
               <button
-                onClick={() => { setDraft(cv.cv_content); setEditing(true); setComparing(false) }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                onClick={() => setComparing(c => !c)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${comparing ? 'border-brand-400 bg-brand-50 text-brand-700 dark:bg-brand-900/20' : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'}`}
               >
-                <Edit3 size={13} /> Edit
+                <SplitSquareHorizontal size={13} /> {comparing ? 'Hide compare' : 'Compare vs Original'}
               </button>
-              <button
-                onClick={() => { navigator.clipboard.writeText(cv.cv_content); toast.success('Copied') }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            )}
+            <button
+              onClick={() => { setDraft(cv.cv_content); setEditing(true); setComparing(false) }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <Edit3 size={13} /> Edit
+            </button>
+            <button
+              onClick={() => { navigator.clipboard.writeText(cv.cv_content); toast.success('Copied') }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <Copy size={13} /> Copy
+            </button>
+            <button
+              onClick={() => downloadCV(cv)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              <Download size={13} /> Download PDF
+            </button>
+            {applyUrl && (
+              <a
+                href={applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
               >
-                <Copy size={13} /> Copy
-              </button>
-              <button
-                onClick={() => downloadCV(cv)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700"
-              >
-                <Download size={13} /> Download PDF
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50"
-              >
-                {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Save
-              </button>
-              <button
-                onClick={() => { setEditing(false); setDraft(cv.cv_content) }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
-              >
-                <X size={13} /> Cancel
-              </button>
-            </>
-          )}
-        </div>
+                <ExternalLink size={13} /> Apply Now
+              </a>
+            )}
+          </>
+        ) : (
+          <>
+            <button
+              onClick={handleSave}
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50"
+            >
+              {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Save
+            </button>
+            <button
+              onClick={() => { setEditing(false); setDraft(cv.cv_content) }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+            >
+              <X size={13} /> Cancel
+            </button>
+          </>
+        )}
       </div>
 
       {/* Edit textarea */}
@@ -213,27 +217,28 @@ function A4CV({ cv, originalContent }: { cv: TailoredCV; originalContent?: strin
         <div className="grid gap-4 lg:grid-cols-2">
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Original</p>
-            <CVSheet content={originalContent} />
+            <CVSheet content={originalContent} profile={profile} />
           </div>
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-500">Tailored</p>
-            <CVSheet content={cv.cv_content} />
+            <CVSheet content={cv.cv_content} profile={profile} subtitle={cv.job_title ?? undefined} />
           </div>
         </div>
       )}
 
       {/* Normal view */}
-      {!editing && !comparing && <CVSheet content={cv.cv_content} />}
+      {!editing && !comparing && <CVSheet content={cv.cv_content} profile={profile} subtitle={cv.job_title ?? undefined} />}
     </div>
   )
 }
 
 function TailorPage() {
-  const { jd: jdParam, jobTitle: jobTitleParam, company: companyParam } = Route.useSearch()
+  const { jd: jdParam, jobTitle: jobTitleParam, company: companyParam, applyUrl: applyUrlParam } = Route.useSearch()
 
   const [jd, setJd]             = useState(jdParam)
   const [jobTitle, setJobTitle] = useState(jobTitleParam)
   const [company, setCompany]   = useState(companyParam)
+  const [applyUrl, setApplyUrl] = useState(applyUrlParam)
   const [result, setResult]     = useState<TailoredCV | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
 
@@ -241,12 +246,14 @@ function TailorPage() {
     if (jdParam) setJd(jdParam)
     if (jobTitleParam) setJobTitle(jobTitleParam)
     if (companyParam) setCompany(companyParam)
-  }, [jdParam, jobTitleParam, companyParam])
+    if (applyUrlParam) setApplyUrl(applyUrlParam)
+  }, [jdParam, jobTitleParam, companyParam, applyUrlParam])
 
   const { data: history }             = useTailoredCVs()
   const { mutate: tailor, isPending } = useTailorCV()
   const { mutate: deleteCv }          = useDeleteTailoredCV()
   const { data: cvMeta }              = useCV()
+  const { data: profile }             = useProfile()
   const originalContent               = cvMeta?.cv_content ?? undefined
 
   function handleTailor() {
@@ -291,7 +298,7 @@ function TailorPage() {
       {/* Result */}
       {result && (
         <div className="space-y-4">
-          <A4CV cv={result} originalContent={originalContent} />
+          <A4CV cv={result} originalContent={originalContent} profile={profile} applyUrl={applyUrl || undefined} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="surface-card p-5">
               <h3 className="mb-3 font-bold text-ink dark:text-slate-100">Gaps identified</h3>
@@ -316,11 +323,11 @@ function TailorPage() {
       )}
 
       {/* History */}
-      {history && history.length > 0 && (
+      {history && history.filter(cv => cv.id !== result?.id).length > 0 && (
         <div className="surface-card p-6">
           <h2 className="mb-4 font-bold text-ink dark:text-slate-100">Previous tailored CVs</h2>
           <div className="space-y-2">
-            {history.map(cv => (
+            {history.filter(cv => cv.id !== result?.id).map(cv => (
               <div key={cv.id} className="rounded-xl border border-slate-100 dark:border-slate-700">
                 <button
                   onClick={() => setExpanded(expanded === cv.id ? null : cv.id)}
@@ -344,7 +351,7 @@ function TailorPage() {
                 </button>
                 {expanded === cv.id && (
                   <div className="border-t border-slate-100 px-4 pb-6 pt-4 dark:border-slate-700">
-                    <A4CV cv={cv} originalContent={originalContent} />
+                    <A4CV cv={cv} originalContent={originalContent} profile={profile} />
                   </div>
                 )}
               </div>

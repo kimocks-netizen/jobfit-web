@@ -7,6 +7,7 @@ import {
   Loader2, RefreshCw, Save, Trash2, UploadCloud, X, XCircle,
 } from 'lucide-react'
 import { useCV, useUploadCV, useDeleteCV, useSyncCV, useUpdateCVContent } from '@/features/cv'
+import { useProfile } from '@/features/profile'
 
 export const Route = createFileRoute('/_app/cv')({
   component: CVPage,
@@ -26,6 +27,7 @@ function formatBytes(bytes: number) {
 
 function CVPage() {
   const { data: cv, isLoading } = useCV()
+  const { data: profile } = useProfile()
   const { mutate: upload, isPending: uploading } = useUploadCV()
   const { mutate: deleteCV, isPending: deleting } = useDeleteCV()
   const { mutate: sync, isPending: syncing } = useSyncCV()
@@ -149,7 +151,7 @@ function CVPage() {
           </div>
 
           {/* ── A4 sheet ── */}
-          <div className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-white shadow-xl" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+          <div className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-white text-slate-900 shadow-xl" style={{ fontFamily: 'Inter, system-ui, sans-serif', colorScheme: 'light' }}>
 
             {/* Header banner */}
             <div className="relative overflow-hidden" style={{ minHeight: '120px' }}>
@@ -160,20 +162,16 @@ function CVPage() {
                 className="absolute inset-0 h-full w-full object-cover object-center"
               />
               <div className="relative z-10 px-8 py-6 text-center text-black">
-                <h2 className="text-2xl font-black tracking-tight">Bryne T. Chikomo</h2>
-                <p className="mt-0.5 text-sm font-bold text-black/75">
-                  AI Engineer · Full-Stack Software Engineer · Cloud & Data
-                </p>
+                <h2 className="text-2xl font-black tracking-tight">{profile?.full_name ?? ''}</h2>
+                {profile?.job_titles?.length ? (
+                  <p className="mt-0.5 text-sm font-bold text-black/75">{profile.job_titles.slice(0, 4).join(' · ')}</p>
+                ) : null}
                 <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs font-medium text-black/60">
-                  <span>Pretoria, South Africa</span>
-                  <span>·</span>
-                  <span>kimocks12@gmail.com</span>
-                  <span>·</span>
-                  <a href="https://github.com/kimocks-netizen" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">GitHub</a>
-                  <span>·</span>
-                  <a href="https://linkedin.com/in/brynetinashechikomo" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">LinkedIn</a>
-                  <span>·</span>
-                  <a href="https://bryne-portfolio.vercel.app" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">Portfolio</a>
+                  {profile?.location && <span>{profile.location}</span>}
+                  {profile?.email && <><span>·</span><span>{profile.email}</span></>}
+                  {profile?.github_url && <><span>·</span><a href={profile.github_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">GitHub</a></>}
+                  {profile?.linkedin_url && <><span>·</span><a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">LinkedIn</a></>}
+                  {profile?.portfolio_url && <><span>·</span><a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">Portfolio</a></>}
                 </div>
               </div>
             </div>

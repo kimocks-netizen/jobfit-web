@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
-import { ArrowUpDown, ChevronLeft, ChevronRight, Loader2, MapPin, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowUpDown, ChevronLeft, ChevronRight, Loader2, MapPin, Search, Star } from 'lucide-react'
 import { useJobs } from '@/features/jobs/queries'
 import { useTriggerSearch } from '@/features/jobs/mutations'
 import { useSearchSession } from '@/features/jobs/queries'
@@ -15,6 +15,7 @@ export const Route = createFileRoute('/_app/jobs')({
 
 type SortKey = 'best_fit' | 'latest' | 'salary'
 
+const PAGE_SIZES = [9, 18, 27, 36]
 const PAGE_SIZE = 9
 
 function sortJobs(jobs: JobResult[], key: SortKey): JobResult[] {
@@ -37,6 +38,8 @@ function JobsPage() {
   const [workMode, setWorkMode]         = useState('')
   const [sort, setSort]                 = useState<SortKey>('best_fit')
   const [page, setPage]                 = useState(1)
+  const [pageSize, setPageSize]         = useState(PAGE_SIZE)
+  const [starredOnly, setStarredOnly]   = useState(false)
 
   const { data: jobs = [], isLoading } = useJobs()
   const { mutate: triggerSearch, isPending: isSearching } = useTriggerSearch()
@@ -54,9 +57,9 @@ function JobsPage() {
     )
   }
 
-  const sorted = useMemo(() => sortJobs(jobs, sort), [jobs, sort])
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
-  const paginated  = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const sorted = useMemo(() => sortJobs(jobs.filter(j => !starredOnly || j.starred), sort), [jobs, sort, starredOnly])
+  const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize))
+  const paginated  = sorted.slice((page - 1) * pageSize, page * pageSize)
 
   function changeSort(k: SortKey) { setSort(k); setPage(1) }
 
@@ -100,9 +103,18 @@ function JobsPage() {
           </select>
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <button type="button" className="flex items-center gap-2 text-sm text-slate-500 hover:text-brand-600 dark:text-slate-400">
-            <SlidersHorizontal size={15} /> More filters
-          </button>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-400">Show</span>
+            <select
+              value={pageSize}
+              onChange={e => { setPageSize(Number(e.target.value)); setPage(1) }}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {PAGE_SIZES.map(s => (
+                <option key={s} value={s}>{s} per page</option>
+              ))}
+            </select>
+          </div>
           <button type="submit" disabled={isSearching || isRunning} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50">
             {isSearching || isRunning
               ? <><Loader2 size={16} className="animate-spin" /> Scanning…</>
@@ -139,6 +151,17 @@ function JobsPage() {
               {sorted.length} match{sorted.length !== 1 ? 'es' : ''} found
             </p>
             <div className="flex items-center gap-2">
+              <button
+                onClick={() => { setStarredOnly(s => !s); setPage(1) }}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  starredOnly
+                    ? 'bg-amber-400 text-white'
+                    : 'border border-slate-200 text-slate-500 hover:border-amber-300 dark:border-slate-700 dark:text-slate-400'
+                }`}
+              >
+                <Star size={12} fill={starredOnly ? 'currentColor' : 'none'} /> Starred
+              </button>
+              <span className="text-slate-200 dark:text-slate-700">|</span>
               <ArrowUpDown size={14} className="text-slate-400" />
               <span className="text-xs text-slate-400">Sort by</span>
               {(['best_fit', 'latest', 'salary'] as SortKey[]).map(k => (

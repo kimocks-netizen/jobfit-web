@@ -22,7 +22,7 @@ const navItems = [
 
 export function Sidebar() {
   return (
-    <aside className="flex h-full w-64 flex-col border-r border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+    <aside className="hidden md:flex h-full w-64 flex-col border-r border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="flex h-20 items-center px-6">
         <Logo />
       </div>

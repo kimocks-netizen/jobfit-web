@@ -10,7 +10,44 @@ export const Route = createFileRoute('/_app/profile')({
 })
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+const inputCls = (err?: string) =>
+  `w-full rounded-xl border px-4 py-2.5 text-sm outline-none transition bg-white dark:bg-slate-800 dark:text-slate-100 ${
+    err
+      ? 'border-red-400 focus:border-red-400 focus:ring-2 focus:ring-red-100 dark:border-red-500'
+      : 'border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700'
+  }`
+
+function FieldError({ msg }: { msg?: string }) {
+  if (!msg) return null
+  return <p className="mt-1 text-xs text-red-500">{msg}</p>
+}
+
+function CharCount({ value, max }: { value: string; max: number }) {
+  const len = value.length
+  if (len < max - 40) return null
+  return <p className={`mt-1 text-right text-xs ${len > max ? 'text-red-500' : 'text-slate-400'}`}>{len}/{max}</p>
+}
+
+const URL_RE = /^https?:\/\/.+/
+const EMAIL_RE = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/
+
+type Errors = Partial<Record<keyof UserProfile, string>>
+
+function validate(form: UserProfile): Errors {
+  const e: Errors = {}
+  if (form.full_name && form.full_name.length > 100) e.full_name = 'Max 100 characters'
+  if (form.email && !EMAIL_RE.test(form.email)) e.email = 'Invalid email address'
+  if (form.email && form.email.length > 254) e.email = 'Max 254 characters'
+  if (form.location && form.location.length > 100) e.location = 'Max 100 characters'
+  if (form.summary && form.summary.length > 1000) e.summary = 'Max 1000 characters'
+  if (form.github_url && !URL_RE.test(form.github_url)) e.github_url = 'Must start with http:// or https://'
+  if (form.linkedin_url && !URL_RE.test(form.linkedin_url)) e.linkedin_url = 'Must start with http:// or https://'
+  if (form.portfolio_url && !URL_RE.test(form.portfolio_url)) e.portfolio_url = 'Must start with http:// or https://'
+  if (form.years_experience != null && (form.years_experience < 0 || form.years_experience > 50)) e.years_experience = 'Must be between 0 and 50'
+  if (form.min_salary_zar != null && form.min_salary_zar < 0) e.min_salary_zar = 'Must be a positive number'
+  if (form.min_salary_usd != null && form.min_salary_usd < 0) e.min_salary_usd = 'Must be a positive number'
+  return e
+}
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -22,18 +59,20 @@ function SectionCard({ title, children }: { title: string; children: React.React
 }
 
 function TagList({
-  items, onRemove, onAdd, placeholder,
+  items, onRemove, onAdd, placeholder, max,
 }: {
   items: string[]
   onRemove: (i: number) => void
   onAdd: (v: string) => void
   placeholder: string
+  max?: number
 }) {
   const [val, setVal] = useState('')
+  const atMax = max !== undefined && items.length >= max
 
   function add() {
     const trimmed = val.trim()
-    if (!trimmed || items.includes(trimmed)) return
+    if (!trimmed || items.includes(trimmed) || atMax) return
     onAdd(trimmed)
     setVal('')
   }
@@ -55,10 +94,11 @@ function TagList({
           value={val}
           onChange={e => setVal(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && add()}
-          placeholder={placeholder}
-          className={`${inputCls} flex-1`}
+          placeholder={atMax ? `Max ${max} reached` : placeholder}
+          disabled={atMax}
+          className={`${inputCls} flex-1 disabled:opacity-50 disabled:cursor-not-allowed`}
         />
-        <button onClick={add} className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 px-3 py-2 text-xs font-medium text-brand-600 hover:bg-brand-50 dark:border-brand-800 dark:hover:bg-brand-900/20">
+        <button onClick={add} disabled={atMax} className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 px-3 py-2 text-xs font-medium text-brand-600 hover:bg-brand-50 disabled:opacity-40 disabled:cursor-not-allowed dark:border-brand-800 dark:hover:bg-brand-900/20">
           <Plus size={13} /> Add
         </button>
       </div>
@@ -72,6 +112,8 @@ function ProfilePage() {
   const { mutate: save, isPending: saving } = useUpdateProfile()
 
   const [form, setForm] = useState<UserProfile | null>(null)
+  const [errors, setErrors] = useState<Errors>({})
+  const [submitted, setSubmitted] = useState(false)
 
   if (profile && !form) setForm({ ...profile })
 
@@ -79,8 +121,14 @@ function ProfilePage() {
     return <div className="flex justify-center py-16"><Loader2 size={24} className="animate-spin text-brand-500" /></div>
   }
 
-  const set = <K extends keyof UserProfile>(k: K, v: UserProfile[K]) =>
-    setForm(f => f ? { ...f, [k]: v } : f)
+  const set = <K extends keyof UserProfile>(k: K, v: UserProfile[K]) => {
+    setForm(f => {
+      if (!f) return f
+      const next = { ...f, [k]: v }
+      if (submitted) setErrors(validate(next))
+      return next
+    })
+  }
 
   function removeFromList(key: 'job_titles' | 'skills' | 'certifications' | 'preferred_locations' | 'avoid_keywords', i: number) {
     if (!form) return
@@ -107,7 +155,13 @@ function ProfilePage() {
             JobFit AI uses your profile to score and match jobs
           </p>
         </div>
-        <button onClick={() => save(form)} disabled={saving} className="primary-button">
+        <button onClick={() => {
+          const errs = validate(form)
+          setErrors(errs)
+          setSubmitted(true)
+          if (Object.keys(errs).length > 0) return
+          save(form)
+        }} disabled={saving} className="primary-button">
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
           Save Profile
         </button>
@@ -128,11 +182,20 @@ function ProfilePage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">Full Name</label>
-            <input value={form.full_name} onChange={e => set('full_name', e.target.value)} className={inputCls} />
+            <input value={form.full_name ?? ''} onChange={e => set('full_name', e.target.value)} className={inputCls(errors.full_name)} />
+            <CharCount value={form.full_name ?? ''} max={100} />
+            <FieldError msg={errors.full_name} />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">Email</label>
-            <input value={form.email} onChange={e => set('email', e.target.value)} className={inputCls} />
+            <input value={form.email ?? ''} onChange={e => set('email', e.target.value)} className={inputCls(errors.email)} />
+            <FieldError msg={errors.email} />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">Location</label>
+            <input value={form.location ?? ''} onChange={e => set('location', e.target.value || null)} placeholder="e.g. Pretoria, South Africa" className={inputCls(errors.location)} />
+            <CharCount value={form.location ?? ''} max={100} />
+            <FieldError msg={errors.location} />
           </div>
         </div>
         <div className="mt-4">
@@ -141,8 +204,30 @@ function ProfilePage() {
             value={form.summary ?? ''}
             onChange={e => set('summary', e.target.value)}
             rows={4}
-            className={`${inputCls} resize-none`}
+            className={`${inputCls(errors.summary)} resize-none`}
           />
+          <CharCount value={form.summary ?? ''} max={1000} />
+          <FieldError msg={errors.summary} />
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Online Presence">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">GitHub URL</label>
+            <input value={form.github_url ?? ''} onChange={e => set('github_url', e.target.value || null)} placeholder="https://github.com/username" className={inputCls(errors.github_url)} />
+            <FieldError msg={errors.github_url} />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">LinkedIn URL</label>
+            <input value={form.linkedin_url ?? ''} onChange={e => set('linkedin_url', e.target.value || null)} placeholder="https://linkedin.com/in/username" className={inputCls(errors.linkedin_url)} />
+            <FieldError msg={errors.linkedin_url} />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">Portfolio URL</label>
+            <input value={form.portfolio_url ?? ''} onChange={e => set('portfolio_url', e.target.value || null)} placeholder="https://yourportfolio.com" className={inputCls(errors.portfolio_url)} />
+            <FieldError msg={errors.portfolio_url} />
+          </div>
         </div>
       </SectionCard>
 
@@ -151,15 +236,16 @@ function ProfilePage() {
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">Years Experience</label>
             <input
-              type="number" min={0} max={40}
+              type="number" min={0} max={50}
               value={form.years_experience ?? ''}
               onChange={e => set('years_experience', e.target.value ? Number(e.target.value) : null)}
-              className={inputCls}
+              className={inputCls(errors.years_experience)}
             />
+            <FieldError msg={errors.years_experience} />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">Seniority Level</label>
-            <select value={form.seniority_level ?? ''} onChange={e => set('seniority_level', e.target.value as UserProfile['seniority_level'])} className={inputCls}>
+            <select value={form.seniority_level ?? ''} onChange={e => set('seniority_level', e.target.value as UserProfile['seniority_level'])} className={inputCls()}>
               <option value="">— Select —</option>
               <option value="junior">Junior</option>
               <option value="mid">Mid</option>
@@ -174,8 +260,9 @@ function ProfilePage() {
               value={form.min_salary_zar ?? ''}
               onChange={e => set('min_salary_zar', e.target.value ? Number(e.target.value) : null)}
               placeholder="e.g. 65000"
-              className={inputCls}
+              className={inputCls(errors.min_salary_zar)}
             />
+            <FieldError msg={errors.min_salary_zar} />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">Min Salary (USD)</label>
@@ -184,8 +271,9 @@ function ProfilePage() {
               value={form.min_salary_usd ?? ''}
               onChange={e => set('min_salary_usd', e.target.value ? Number(e.target.value) : null)}
               placeholder="e.g. 3500"
-              className={inputCls}
+              className={inputCls(errors.min_salary_usd)}
             />
+            <FieldError msg={errors.min_salary_usd} />
           </div>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -194,7 +282,7 @@ function ProfilePage() {
             <select
               value={form.job_source_preference}
               onChange={e => set('job_source_preference', e.target.value as JobSource)}
-              className={inputCls}
+              className={inputCls()}
             >
               <option value="jsearch">JSearch (recommended)</option>
               <option value="adzuna">Adzuna</option>
@@ -224,7 +312,8 @@ function ProfilePage() {
       </SectionCard>
 
       <SectionCard title="Target Job Titles">
-        <TagList items={form.job_titles} onRemove={i => removeFromList('job_titles', i)} onAdd={v => addToList('job_titles', v)} placeholder="e.g. AI Engineer" />
+        <p className="mb-3 text-xs text-slate-400">Maximum 4 job titles — shown on your CV banner.</p>
+        <TagList items={form.job_titles} onRemove={i => removeFromList('job_titles', i)} onAdd={v => addToList('job_titles', v)} placeholder="e.g. AI Engineer" max={4} />
       </SectionCard>
 
       <SectionCard title="Preferred Locations">

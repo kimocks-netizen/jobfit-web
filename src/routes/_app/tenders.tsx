@@ -1,51 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Construction, ScrollText } from 'lucide-react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import {
+  AlertTriangle, Calendar, CheckCircle2, ChevronDown, ChevronUp,
+  Construction, ExternalLink, FileText, ScrollText, X,
+} from 'lucide-react'
+import { mockTenders, delay } from '@/data/mock'
+import type { Tender } from '@/types'
 
 export const Route = createFileRoute('/_app/tenders')({
   component: TendersPage,
 })
 
-function TendersPage() {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-ink dark:text-slate-100">Tenders</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Government and corporate tenders matched to your profile
-        </p>
-      </div>
-
-      <div className="surface-card flex flex-col items-center justify-center gap-5 py-20 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 dark:bg-amber-900/20">
-          <Construction size={32} />
-        </div>
-        <div>
-          <p className="text-lg font-extrabold text-ink dark:text-slate-100">Coming in MVP 2</p>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 max-w-sm">
-            AI-powered tender scanning, fit scoring, and draft response generation — launching soon.
-          </p>
-        </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {[
-            { icon: ScrollText, label: 'Tender scanning' },
-            { icon: ScrollText, label: 'Fit scoring' },
-            { icon: ScrollText, label: 'Draft responses' },
-          ].map(({ icon: Icon, label }) => (
-            <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400">
-              <Icon size={12} /> {label}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export const Route = createFileRoute('/_app/tenders')({
-  component: TendersPage,
-})
-
-// ── Mock query (swap for real API later) ──────────────────────────────────────
 function useTenders() {
   return useQuery({
     queryKey: ['tenders'],
@@ -53,7 +19,6 @@ function useTenders() {
   })
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
 const RECOMMENDATION_STYLE = {
   bid:              { label: 'Bid',              classes: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400' },
   bid_with_partner: { label: 'Bid with Partner', classes: 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400' },
@@ -110,7 +75,6 @@ function TenderCard({ tender }: { tender: Tender }) {
   return (
     <>
       <div className="surface-card overflow-hidden">
-        {/* Top section */}
         <div className="p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
@@ -133,7 +97,6 @@ function TenderCard({ tender }: { tender: Tender }) {
               )}
             </div>
 
-            {/* Fit score ring */}
             {tender.fit_pct !== null && (
               <div className="shrink-0 flex flex-col items-center gap-1">
                 <div className="relative flex h-14 w-14 items-center justify-center rounded-full"
@@ -146,7 +109,6 @@ function TenderCard({ tender }: { tender: Tender }) {
             )}
           </div>
 
-          {/* Value + deadline row */}
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
             {tender.value_estimate && (
               <span className="font-semibold text-ink dark:text-slate-200">{tender.value_estimate}</span>
@@ -156,7 +118,6 @@ function TenderCard({ tender }: { tender: Tender }) {
             )}
           </div>
 
-          {/* Fit bar */}
           {tender.fit_pct !== null && (
             <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
               <div className={`h-full rounded-full transition-all ${FIT_COLOR(tender.fit_pct)}`} style={{ width: `${tender.fit_pct}%` }} />
@@ -164,7 +125,6 @@ function TenderCard({ tender }: { tender: Tender }) {
           )}
         </div>
 
-        {/* Expandable why/disqualifiers */}
         <div className="border-t border-slate-100 dark:border-slate-800">
           <button
             onClick={() => setExpanded(v => !v)}
@@ -204,7 +164,6 @@ function TenderCard({ tender }: { tender: Tender }) {
           )}
         </div>
 
-        {/* Actions */}
         <div className="flex flex-wrap gap-2 border-t border-slate-100 px-5 py-3 dark:border-slate-800">
           {tender.response_draft && (
             <button
@@ -235,9 +194,9 @@ function TenderCard({ tender }: { tender: Tender }) {
 function TendersPage() {
   const { data: tenders = [], isLoading } = useTenders()
 
-  const bid = tenders.filter(t => t.recommendation === 'bid')
+  const bid     = tenders.filter(t => t.recommendation === 'bid')
   const partner = tenders.filter(t => t.recommendation === 'bid_with_partner')
-  const skip = tenders.filter(t => t.recommendation === 'do_not_bid')
+  const skip    = tenders.filter(t => t.recommendation === 'do_not_bid')
 
   return (
     <div className="space-y-6">
@@ -245,6 +204,14 @@ function TendersPage() {
         <h1 className="text-2xl font-extrabold text-ink dark:text-slate-100">Tenders</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Government and corporate tenders matched to your profile
+        </p>
+      </div>
+
+      {/* Coming soon banner */}
+      <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800/40 dark:bg-amber-900/20">
+        <Construction size={15} className="shrink-0 text-amber-500" />
+        <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+          Real functionality coming soon — currently showing preview data.
         </p>
       </div>
 
@@ -260,12 +227,11 @@ function TendersPage() {
         </div>
       ) : (
         <>
-          {/* Summary strip */}
           <div className="grid grid-cols-3 gap-4">
             {[
-              { label: 'Bid', count: bid.length, color: 'text-emerald-600' },
+              { label: 'Bid',              count: bid.length,     color: 'text-emerald-600' },
               { label: 'Bid with Partner', count: partner.length, color: 'text-amber-600' },
-              { label: 'Do Not Bid', count: skip.length, color: 'text-red-500' },
+              { label: 'Do Not Bid',       count: skip.length,    color: 'text-red-500' },
             ].map(s => (
               <div key={s.label} className="surface-card px-5 py-4 text-center">
                 <p className={`text-2xl font-extrabold ${s.color}`}>{s.count}</p>
@@ -274,7 +240,6 @@ function TendersPage() {
             ))}
           </div>
 
-          {/* Cards */}
           <div className="grid gap-4 lg:grid-cols-2">
             {tenders.map(t => <TenderCard key={t.id} tender={t} />)}
           </div>

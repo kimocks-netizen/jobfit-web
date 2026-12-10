@@ -120,7 +120,7 @@ export function JobModal({ jobId, onClose }: Props) {
             <div className="flex justify-end gap-2">
               <Link
                 to="/tailor"
-                search={{ jd: job.description ?? '', jobTitle: job.title, company: job.company ?? '' }}
+                search={{ jd: job.description ?? '', jobTitle: job.title, company: job.company ?? '', applyUrl: job.apply_url ?? '' }}
                 onClick={onClose}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
               >

@@ -34,6 +34,7 @@ class ApiClient {
     }
     if (!res.ok) {
       const error = await res.json().catch(() => ({ detail: { message: res.statusText } }))
+      if (res.status === 422) throw new Error(JSON.stringify(error))
       throw new Error(error.detail?.message || `API error: ${res.status}`)
     }
     if (res.status === 204) return undefined as T

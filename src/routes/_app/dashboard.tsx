@@ -1,24 +1,37 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { BarChart3, BriefcaseBusiness, FileText, Sparkles, Sun, Sunset, Moon } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { mockApplications, mockJobs } from '@/data/mock'
+import { useJobs } from '@/features/jobs/queries'
+import { useTailoredCVs } from '@/features/tailor/mutations'
+import { FitScoreBadge } from '@/components/shared/FitScoreBadge'
 
 export const Route = createFileRoute('/_app/dashboard')({
   component: Dashboard,
 })
 
-const stats = [
-  { label: 'Applications', value: mockApplications.length, icon: BarChart3, color: 'bg-brand-50 text-brand-600 dark:bg-brand-900/30' },
-  { label: 'Job Matches', value: mockJobs.length, icon: BriefcaseBusiness, color: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30' },
-  { label: 'CVs Tailored', value: 2, icon: FileText, color: 'bg-purple-50 text-purple-600 dark:bg-purple-900/30' },
-  { label: 'Avg Fit Score', value: '78%', icon: Sparkles, color: 'bg-amber-50 text-amber-600 dark:bg-amber-900/30' },
-]
-
 function Dashboard() {
   const { user } = useAuthStore()
+  const { data: jobs = [] } = useJobs()
+  const { data: tailoredCVs = [] } = useTailoredCVs()
+
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
   const GreetingIcon = hour < 12 ? Sun : hour < 17 ? Sunset : Moon
+
+  const avgFit = jobs.length
+    ? Math.round(jobs.reduce((sum, j) => sum + (j.fit_score?.fit_pct ?? 0), 0) / jobs.length)
+    : 0
+
+  const stats = [
+    { label: 'Job Matches',  value: jobs.length,         icon: BriefcaseBusiness, color: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30' },
+    { label: 'CVs Tailored', value: tailoredCVs.length,  icon: FileText,          color: 'bg-purple-50 text-purple-600 dark:bg-purple-900/30' },
+    { label: 'Avg Fit Score', value: jobs.length ? `${avgFit}%` : '—', icon: Sparkles, color: 'bg-amber-50 text-amber-600 dark:bg-amber-900/30' },
+    { label: 'Starred Jobs', value: jobs.filter(j => j.starred).length, icon: BarChart3, color: 'bg-brand-50 text-brand-600 dark:bg-brand-900/30' },
+  ]
+
+  const topJobs = [...jobs]
+    .sort((a, b) => (b.fit_score?.fit_pct ?? 0) - (a.fit_score?.fit_pct ?? 0))
+    .slice(0, 3)
 
   return (
     <div className="space-y-6">
@@ -52,24 +65,31 @@ function Dashboard() {
 
       {/* Top matches */}
       <div className="surface-card p-5">
-        <h2 className="mb-4 font-bold text-ink dark:text-slate-100">Today's Top Matches</h2>
-        <div className="space-y-3">
-          {mockJobs.slice(0, 3).map((job) => (
-            <div key={job.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-4 dark:border-slate-700">
-              <div>
-                <p className="font-semibold text-ink dark:text-slate-100">{job.title}</p>
-                <p className="text-sm text-slate-500 dark:text-slate-400">{job.company} · {job.location}</p>
-              </div>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                job.fit_score.fit_label === 'perfect_match' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
-                job.fit_score.fit_label === 'excellent_fit' ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400' :
-                'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400'
-              }`}>
-                {job.fit_score.fit_pct}% match
-              </span>
-            </div>
-          ))}
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-bold text-ink dark:text-slate-100">Top Job Matches</h2>
+          {jobs.length > 0 && (
+            <Link to="/jobs" className="text-xs font-medium text-brand-600 hover:underline dark:text-brand-400">
+              View all →
+            </Link>
+          )}
         </div>
+        {topJobs.length > 0 ? (
+          <div className="space-y-3">
+            {topJobs.map(job => (
+              <div key={job.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-4 dark:border-slate-700">
+                <div>
+                  <p className="font-semibold text-ink dark:text-slate-100">{job.title}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{job.company} · {job.location}</p>
+                </div>
+                {job.fit_score && <FitScoreBadge label={job.fit_score.fit_label} pct={job.fit_score.fit_pct} />}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-8 text-center text-sm text-slate-400">
+            No job matches yet — <Link to="/jobs" className="text-brand-600 hover:underline">run a search</Link> to get started.
+          </div>
+        )}
       </div>
     </div>
   )

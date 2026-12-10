@@ -69,6 +69,7 @@ export interface TailoredCV {
   keywords_added: string[]
   model_used: string
   created_at: string
+  apply_url?: string | null
 }
 
 export interface Tender {
@@ -117,6 +118,10 @@ export interface UserProfile {
   id: string
   full_name: string
   email: string
+  location: string | null
+  github_url: string | null
+  linkedin_url: string | null
+  portfolio_url: string | null
   job_titles: string[]
   skills: string[]
   certifications: string[]
