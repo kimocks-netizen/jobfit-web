@@ -27,8 +27,6 @@ function sortJobs(jobs: JobResult[], key: SortKey): JobResult[] {
   })
 }
 
-const selectCls = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
-
 function JobsPage() {
   const { data: profile } = useProfile()
   const [sessionId, setSessionId]       = useState<string | null>(null)

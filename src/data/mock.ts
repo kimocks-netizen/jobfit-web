@@ -34,7 +34,8 @@ export const mockJobs: JobResult[] = [
     posted_at: '2026-12-08T09:00:00Z',
     source: 'jsearch',
     publisher: 'Indeed',
-    description: `We are looking for a Senior AWS Cloud Engineer to join our cloud infrastructure team at FNB Technology.
+    starred: false,
+    description: `We are looking for a Senior AWS Cloud Engineer
 
 Key Responsibilities:
 • Design, deploy and maintain AWS infrastructure using CloudFormation and Terraform
@@ -85,6 +86,7 @@ Requirements:
     posted_at: '2026-12-07T14:30:00Z',
     source: 'jsearch',
     publisher: 'SimplyHired',
+    starred: false,
     description: `Opennetworks is looking for a Full Stack Developer to build and maintain enterprise web applications for South Africa's leading brands.
 
 Key Responsibilities:
@@ -135,6 +137,7 @@ Requirements:
     posted_at: '2026-12-06T11:00:00Z',
     source: 'adzuna',
     publisher: 'Adzuna',
+    starred: false,
     description: `Nedbank is seeking a DevOps Engineer to support our cloud infrastructure and CI/CD pipelines.
 
 Key Responsibilities:
@@ -187,6 +190,7 @@ Requirements:
     posted_at: '2026-12-05T08:00:00Z',
     source: 'careerjet',
     publisher: 'CareerJet',
+    starred: false,
     description: `We are placing a Python Backend Developer for a fintech client based in Cape Town (fully remote).
 
 Key Responsibilities:
@@ -237,6 +241,7 @@ Requirements:
     posted_at: '2026-12-09T07:00:00Z',
     source: 'adzuna',
     publisher: 'Adzuna',
+    starred: false,
     description: `Entry-level cloud engineering role for a candidate looking to grow in AWS infrastructure.
 
 Requirements:
@@ -551,6 +556,11 @@ export const mockProfile: UserProfile = {
   id: 'usr_01',
   full_name: 'Bryne Chikomo',
   email: 'bryne@dev.com',
+  location: 'Pretoria, South Africa',
+  github_url: 'https://github.com/kimocks-netizen',
+  linkedin_url: 'https://linkedin.com/in/brynetinashechikomo',
+  portfolio_url: null,
+  job_source_preference: 'jsearch',
   job_titles: ['AI Engineer', 'Full-Stack Software Engineer', 'Cloud Engineer', 'Senior Software Engineer'],
   skills: [
     'Python', 'FastAPI', 'Django', 'Django REST Framework', 'Node.js', 'Express.js',
