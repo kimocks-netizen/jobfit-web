@@ -161,7 +161,7 @@ function ProfilePage() {
           setSubmitted(true)
           if (Object.keys(errs).length > 0) return
           save(form)
-        }} disabled={saving} className="primary-button">
+        }} disabled={saving} className="primary-button !py-2 !px-4 !text-xs">
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
           <span className="hidden sm:inline">Save Profile</span>
           <span className="sm:hidden">Save</span>
