@@ -26,41 +26,39 @@ export function JobCard({ job, onClick }: { job: JobResult; onClick: () => void 
   return (
     <article
       onClick={onClick}
-      className="surface-card cursor-pointer p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-soft"
+      className="surface-card cursor-pointer p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-soft overflow-hidden"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
             {job.fit_score && <FitScoreBadge label={job.fit_score.fit_label} pct={job.fit_score.fit_pct} />}
-            <span className="text-xs text-slate-400 dark:text-slate-500">{timeAgo(job.posted_at)}</span>
+            <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0">{timeAgo(job.posted_at)}</span>
           </div>
-          <h3 className="mt-2 font-bold text-ink dark:text-slate-100 truncate">{job.title}</h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400">{job.company}</p>
+          <h3 className="mt-2 font-bold text-ink dark:text-slate-100 truncate text-sm">{job.title}</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{job.company}</p>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             onClick={e => { e.stopPropagation(); star(job.id) }}
-            className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
+            className={`flex h-7 w-7 items-center justify-center rounded-lg transition ${
               job.starred
                 ? 'text-amber-400 hover:text-amber-500'
                 : 'text-slate-300 hover:text-amber-400 dark:text-slate-600'
             }`}
           >
-            <Star size={16} fill={job.starred ? 'currentColor' : 'none'} />
+            <Star size={15} fill={job.starred ? 'currentColor' : 'none'} />
           </button>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-400 dark:border-slate-700">
-            <ArrowUpRight size={17} />
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-400 dark:border-slate-700">
+            <ArrowUpRight size={15} />
           </div>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-400">
-        {job.location && <span className="flex items-center gap-1 truncate max-w-[140px]"><MapPin size={12} /> <span className="truncate">{job.location}</span></span>}
-        {job.work_mode && <span className="flex items-center gap-1"><Briefcase size={12} /> {job.work_mode}</span>}
-        {salary && <span className="flex items-center gap-1"><Clock size={12} /> {salary}</span>}
+      <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+        {job.location && <span className="flex items-center gap-1 min-w-0 overflow-hidden"><MapPin size={11} className="shrink-0" /> <span className="truncate">{job.location}</span></span>}
+        {job.work_mode && <span className="flex shrink-0 items-center gap-1"><Briefcase size={11} /> {job.work_mode}</span>}
+        {salary && <span className="flex shrink-0 items-center gap-1"><Clock size={11} /> {salary}</span>}
       </div>
-
-
     </article>
   )
 }
