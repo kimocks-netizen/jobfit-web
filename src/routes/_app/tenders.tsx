@@ -1,12 +1,45 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import {
-  AlertTriangle, Calendar, CheckCircle2, ChevronDown, ChevronUp,
-  ExternalLink, FileText, ScrollText, X,
-} from 'lucide-react'
-import { mockTenders, delay } from '@/data/mock'
-import type { Tender } from '@/types'
+import { Construction, ScrollText } from 'lucide-react'
+
+export const Route = createFileRoute('/_app/tenders')({
+  component: TendersPage,
+})
+
+function TendersPage() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-extrabold text-ink dark:text-slate-100">Tenders</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Government and corporate tenders matched to your profile
+        </p>
+      </div>
+
+      <div className="surface-card flex flex-col items-center justify-center gap-5 py-20 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 dark:bg-amber-900/20">
+          <Construction size={32} />
+        </div>
+        <div>
+          <p className="text-lg font-extrabold text-ink dark:text-slate-100">Coming in MVP 2</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+            AI-powered tender scanning, fit scoring, and draft response generation — launching soon.
+          </p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-3">
+          {[
+            { icon: ScrollText, label: 'Tender scanning' },
+            { icon: ScrollText, label: 'Fit scoring' },
+            { icon: ScrollText, label: 'Draft responses' },
+          ].map(({ icon: Icon, label }) => (
+            <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400">
+              <Icon size={12} /> {label}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export const Route = createFileRoute('/_app/tenders')({
   component: TendersPage,
