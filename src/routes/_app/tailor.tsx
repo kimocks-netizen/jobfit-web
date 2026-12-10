@@ -2,9 +2,10 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ChevronDown, ChevronUp, Copy, Loader2, Sparkles, Trash2, XCircle } from 'lucide-react'
+import { ChevronDown, ChevronUp, Copy, Download, Edit3, Loader2, Save, Sparkles, SplitSquareHorizontal, Trash2, X, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { useTailoredCVs, useTailorCV, useDeleteTailoredCV } from '@/features/tailor/mutations'
+import { useTailoredCVs, useTailorCV, useDeleteTailoredCV, useUpdateTailoredCV } from '@/features/tailor/mutations'
+import { useCV } from '@/features/cv'
 import type { TailoredCV } from '@/types'
 
 export const Route = createFileRoute('/_app/tailor')({
@@ -16,71 +17,213 @@ export const Route = createFileRoute('/_app/tailor')({
   component: TailorPage,
 })
 
-function A4CV({ cv }: { cv: TailoredCV }) {
-  function copy() {
-    navigator.clipboard.writeText(cv.cv_content)
-    toast.success('Copied to clipboard')
+async function downloadCV(cv: TailoredCV) {
+  const { jsPDF } = await import('jspdf')
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
+  const W = pdf.internal.pageSize.getWidth()
+  const H = pdf.internal.pageSize.getHeight()
+  const L = 14, R = W - 14
+  const SAFE_B = H - 14
+  let y = 14, page = 1
+
+  const hex = (h: string): [number, number, number] => [
+    parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16),
+  ]
+
+  const drawFooter = () => {
+    pdf.setDrawColor(...hex('#e5e7eb'))
+    pdf.setLineWidth(0.3)
+    pdf.line(L, H - 12, R, H - 12)
+    pdf.setFont('helvetica', 'normal')
+    pdf.setFontSize(7)
+    pdf.setTextColor(150, 150, 150)
+    pdf.text(`Page ${page}`, W / 2, H - 5, { align: 'center' })
+  }
+
+  const addPage = () => { drawFooter(); pdf.addPage(); page++; y = 14 }
+  const need = (mm: number) => { if (y + mm > SAFE_B) addPage() }
+
+  for (const raw of cv.cv_content.split('\n')) {
+    const line = raw.trimEnd()
+    if (line.startsWith('# ')) {
+      need(10); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.setTextColor(...hex('#0f172a'))
+      pdf.text(line.slice(2), W / 2, y, { align: 'center' }); y += 8
+    } else if (line.startsWith('## ')) {
+      need(10); y += 2; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(...hex('#2563eb'))
+      pdf.text(line.slice(3).toUpperCase(), L, y)
+      pdf.setDrawColor(...hex('#e2e8f0')); pdf.setLineWidth(0.3); pdf.line(L, y + 1.5, R, y + 1.5); y += 6
+    } else if (line.startsWith('### ')) {
+      need(7); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(...hex('#1e293b'))
+      pdf.text(line.slice(4), L, y); y += 5
+    } else if (line.startsWith('- ') || line.startsWith('* ')) {
+      const text = line.slice(2).replace(/\*\*(.*?)\*\*/g, '$1')
+      const wrapped = pdf.splitTextToSize(`• ${text}`, R - L - 4)
+      need(wrapped.length * 4.5 + 1); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(...hex('#475569'))
+      pdf.text(wrapped, L + 3, y); y += wrapped.length * 4.5 + 1
+    } else if (line.trim() === '' || line.trim() === '---') {
+      y += 2
+    } else {
+      const text = line.replace(/\*\*(.*?)\*\*/g, '$1')
+      const wrapped = pdf.splitTextToSize(text, R - L)
+      need(wrapped.length * 4.5 + 1); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(...hex('#475569'))
+      pdf.text(wrapped, L, y); y += wrapped.length * 4.5 + 1
+    }
+  }
+
+  drawFooter()
+  const filename = `CV${cv.job_title ? `_${cv.job_title.replace(/[^a-z0-9]/gi, '_')}` : ''}${cv.company ? `_${cv.company.replace(/[^a-z0-9]/gi, '_')}` : ''}.pdf`
+  const blob = pdf.output('blob')
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url; a.download = filename
+  document.body.appendChild(a); a.click(); document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+  toast.success('CV downloaded')
+}
+
+const proseCls = `prose prose-sm max-w-none [&_p]:text-justify [&_li]:text-justify
+  prose-h1:text-xl prose-h1:font-black prose-h1:text-slate-900 prose-h1:mb-1
+  prose-h2:text-xs prose-h2:font-bold prose-h2:tracking-widest prose-h2:uppercase prose-h2:text-brand-600 prose-h2:border-b prose-h2:border-slate-100 prose-h2:pb-1 prose-h2:mt-6 prose-h2:mb-3
+  prose-h3:text-sm prose-h3:font-semibold prose-h3:text-slate-800 prose-h3:mt-4 prose-h3:mb-1
+  prose-p:text-xs prose-p:text-slate-600 prose-p:leading-relaxed
+  prose-ul:my-1 prose-ul:list-disc prose-ul:pl-4
+  prose-li:text-xs prose-li:text-slate-600 prose-li:leading-relaxed prose-li:marker:text-brand-500
+  prose-strong:text-slate-800 prose-strong:font-semibold`
+
+function CVSheet({ content }: { content: string }) {
+  return (
+    <div className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-white shadow-xl" style={{ fontFamily: 'Inter, system-ui, sans-serif' }}>
+      {/* Header banner — same as /cv */}
+      <div className="relative overflow-hidden" style={{ minHeight: '120px' }}>
+        <img
+          src="/images/resume-header.png"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="relative z-10 px-8 py-6 text-center text-black">
+          <h2 className="text-2xl font-black tracking-tight">Bryne T. Chikomo</h2>
+          <p className="mt-0.5 text-sm font-bold text-black/75">
+            AI Engineer · Full-Stack Software Engineer · Cloud & Data
+          </p>
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs font-medium text-black/60">
+            <span>Pretoria, South Africa</span>
+            <span>·</span>
+            <span>kimocks12@gmail.com</span>
+            <span>·</span>
+            <a href="https://github.com/kimocks-netizen" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">GitHub</a>
+            <span>·</span>
+            <a href="https://linkedin.com/in/brynetinashechikomo" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">LinkedIn</a>
+            <span>·</span>
+            <a href="https://bryne-portfolio.vercel.app" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">Portfolio</a>
+          </div>
+        </div>
+      </div>
+      <div className="p-8">
+        <div className={proseCls}>
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function A4CV({ cv, originalContent }: { cv: TailoredCV; originalContent?: string }) {
+  const [editing, setEditing]   = useState(false)
+  const [draft, setDraft]       = useState(cv.cv_content)
+  const [comparing, setComparing] = useState(false)
+  const { mutate: update, isPending: saving } = useUpdateTailoredCV()
+
+  // keep draft in sync if cv_content changes (e.g. after save)
+  useEffect(() => { if (!editing) setDraft(cv.cv_content) }, [cv.cv_content, editing])
+
+  function handleSave() {
+    update({ id: cv.id, data: { cv_content: draft } }, { onSuccess: () => setEditing(false) })
   }
 
   return (
     <div className="space-y-3">
-      {/* Action bar above sheet */}
-      <div className="flex items-center justify-between">
+      {/* Action bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold text-ink dark:text-slate-100">
           {cv.job_title ?? 'Tailored CV'}{cv.company ? ` — ${cv.company}` : ''}
         </p>
-        <button
-          onClick={copy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-        >
-          <Copy size={13} /> Copy
-        </button>
-      </div>
-
-      {/* A4 sheet */}
-      <div
-        className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-white shadow-xl"
-        style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-      >
-        {/* Header banner */}
-        <div className="relative overflow-hidden" style={{ minHeight: '120px' }}>
-          <img
-            src="/images/resume-header.png"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover object-center"
-          />
-          <div className="relative z-10 px-8 py-6 text-center text-black">
-            <h2 className="text-2xl font-black tracking-tight">Bryne T. Chikomo</h2>
-            <p className="mt-0.5 text-sm font-bold text-black/75">
-              AI Engineer · Full-Stack Software Engineer · Cloud & Data
-            </p>
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs font-medium text-black/60">
-              <span>Pretoria, South Africa</span>
-              <span>·</span>
-              <span>kimocks12@gmail.com</span>
-              <span>·</span>
-              <a href="https://github.com/kimocks-netizen" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">GitHub</a>
-              <span>·</span>
-              <a href="https://linkedin.com/in/brynetinashechikomo" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">LinkedIn</a>
-            </div>
-          </div>
-        </div>
-
-        {/* CV content */}
-        <div className="p-8">
-          <div className="prose prose-sm max-w-none [&_p]:text-justify [&_li]:text-justify
-            prose-h1:text-xl prose-h1:font-black prose-h1:text-slate-900 prose-h1:mb-1
-            prose-h2:text-xs prose-h2:font-bold prose-h2:tracking-widest prose-h2:uppercase prose-h2:text-brand-600 prose-h2:border-b prose-h2:border-slate-100 prose-h2:pb-1 prose-h2:mt-6 prose-h2:mb-3
-            prose-h3:text-sm prose-h3:font-semibold prose-h3:text-slate-800 prose-h3:mt-4 prose-h3:mb-1
-            prose-p:text-xs prose-p:text-slate-600 prose-p:leading-relaxed
-            prose-ul:my-1 prose-ul:list-disc prose-ul:pl-4
-            prose-li:text-xs prose-li:text-slate-600 prose-li:leading-relaxed prose-li:marker:text-brand-500
-            prose-strong:text-slate-800 prose-strong:font-semibold">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{cv.cv_content}</ReactMarkdown>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {!editing ? (
+            <>
+              {originalContent && (
+                <button
+                  onClick={() => setComparing(c => !c)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${comparing ? 'border-brand-400 bg-brand-50 text-brand-700 dark:bg-brand-900/20' : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'}`}
+                >
+                  <SplitSquareHorizontal size={13} /> {comparing ? 'Hide compare' : 'Compare'}
+                </button>
+              )}
+              <button
+                onClick={() => { setDraft(cv.cv_content); setEditing(true); setComparing(false) }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <Edit3 size={13} /> Edit
+              </button>
+              <button
+                onClick={() => { navigator.clipboard.writeText(cv.cv_content); toast.success('Copied') }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                <Copy size={13} /> Copy
+              </button>
+              <button
+                onClick={() => downloadCV(cv)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700"
+              >
+                <Download size={13} /> Download PDF
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50"
+              >
+                {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />} Save
+              </button>
+              <button
+                onClick={() => { setEditing(false); setDraft(cv.cv_content) }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+              >
+                <X size={13} /> Cancel
+              </button>
+            </>
+          )}
         </div>
       </div>
+
+      {/* Edit textarea */}
+      {editing && (
+        <textarea
+          value={draft}
+          onChange={e => setDraft(e.target.value)}
+          className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-700 outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          style={{ minHeight: '600px', resize: 'vertical' }}
+        />
+      )}
+
+      {/* Compare view */}
+      {!editing && comparing && originalContent && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-slate-400">Original</p>
+            <CVSheet content={originalContent} />
+          </div>
+          <div>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-brand-500">Tailored</p>
+            <CVSheet content={cv.cv_content} />
+          </div>
+        </div>
+      )}
+
+      {/* Normal view */}
+      {!editing && !comparing && <CVSheet content={cv.cv_content} />}
     </div>
   )
 }
@@ -88,28 +231,29 @@ function A4CV({ cv }: { cv: TailoredCV }) {
 function TailorPage() {
   const { jd: jdParam, jobTitle: jobTitleParam, company: companyParam } = Route.useSearch()
 
-  const [jd, setJd]           = useState(jdParam)
+  const [jd, setJd]             = useState(jdParam)
   const [jobTitle, setJobTitle] = useState(jobTitleParam)
   const [company, setCompany]   = useState(companyParam)
   const [result, setResult]     = useState<TailoredCV | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
 
-  // Sync if navigated from job detail after mount
   useEffect(() => {
     if (jdParam) setJd(jdParam)
     if (jobTitleParam) setJobTitle(jobTitleParam)
     if (companyParam) setCompany(companyParam)
   }, [jdParam, jobTitleParam, companyParam])
 
-  const { data: history } = useTailoredCVs()
+  const { data: history }             = useTailoredCVs()
   const { mutate: tailor, isPending } = useTailorCV()
-  const { mutate: deleteCv } = useDeleteTailoredCV()
+  const { mutate: deleteCv }          = useDeleteTailoredCV()
+  const { data: cvMeta }              = useCV()
+  const originalContent               = cvMeta?.cv_content ?? undefined
 
   function handleTailor() {
     if (!jd.trim()) { toast.error('Paste a job description first'); return }
     tailor(
       { job_description: jd, job_title: jobTitle || undefined, company: company || undefined },
-      { onSuccess: (data) => setResult(data) }
+      { onSuccess: (data) => { setResult(data); setExpanded(null) } }
     )
   }
 
@@ -144,12 +288,10 @@ function TailorPage() {
         </button>
       </div>
 
-      {/* Result — A4 sheet */}
+      {/* Result */}
       {result && (
         <div className="space-y-4">
-          <A4CV cv={result} />
-
-          {/* Gaps + Keywords */}
+          <A4CV cv={result} originalContent={originalContent} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="surface-card p-5">
               <h3 className="mb-3 font-bold text-ink dark:text-slate-100">Gaps identified</h3>
@@ -165,9 +307,7 @@ function TailorPage() {
               <h3 className="mb-3 font-bold text-ink dark:text-slate-100">Keywords added</h3>
               <div className="flex flex-wrap gap-2">
                 {result.keywords_added.map(k => (
-                  <span key={k} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">
-                    {k}
-                  </span>
+                  <span key={k} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">{k}</span>
                 ))}
               </div>
             </div>
@@ -204,7 +344,7 @@ function TailorPage() {
                 </button>
                 {expanded === cv.id && (
                   <div className="border-t border-slate-100 px-4 pb-6 pt-4 dark:border-slate-700">
-                    <A4CV cv={cv} />
+                    <A4CV cv={cv} originalContent={originalContent} />
                   </div>
                 )}
               </div>

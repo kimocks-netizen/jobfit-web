@@ -40,7 +40,8 @@ export interface JobResult {
   source: string
   publisher: string
   description: string
-  fit_score: FitScore
+  starred: boolean
+  fit_score: FitScore | null
 }
 
 export interface Application {
@@ -110,6 +111,8 @@ export interface CVMeta {
   created_at: string
 }
 
+export type JobSource = 'auto' | 'jsearch' | 'adzuna' | 'careerjet'
+
 export interface UserProfile {
   id: string
   full_name: string
@@ -125,6 +128,7 @@ export interface UserProfile {
   min_salary_usd: number | null
   avoid_keywords: string[]
   summary: string | null
+  job_source_preference: JobSource
 }
 
 export interface AuthResponse {

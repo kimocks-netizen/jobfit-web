@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { FileText, Info, Loader2, Plus, Save, X } from 'lucide-react'
-import type { UserProfile, WorkMode } from '@/types'
+import type { JobSource, UserProfile, WorkMode } from '@/types'
 import { useProfile, useUpdateProfile } from '@/features/profile'
 
 export const Route = createFileRoute('/_app/profile')({
@@ -186,6 +186,21 @@ function ProfilePage() {
               placeholder="e.g. 3500"
               className={inputCls}
             />
+          </div>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">Job Search Source</label>
+            <select
+              value={form.job_source_preference}
+              onChange={e => set('job_source_preference', e.target.value as JobSource)}
+              className={inputCls}
+            >
+              <option value="jsearch">JSearch (recommended)</option>
+              <option value="adzuna">Adzuna</option>
+              <option value="careerjet">CareerJet</option>
+              <option value="auto">Auto (all sources)</option>
+            </select>
           </div>
         </div>
         <div className="mt-4">

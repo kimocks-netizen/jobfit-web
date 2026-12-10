@@ -21,7 +21,7 @@ function JobDetailPage() {
     <div className="py-20 text-center text-slate-500">Job not found.</div>
   )
 
-  const pct = job.fit_score.fit_pct
+  const pct = job.fit_score?.fit_pct ?? 0
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -46,7 +46,7 @@ function JobDetailPage() {
               )}
             </div>
           </div>
-          <FitScoreBadge label={job.fit_score.fit_label} pct={pct} />
+          <FitScoreBadge label={job.fit_score?.fit_label ?? 'good_fit'} pct={pct} />
         </div>
 
         {/* Fit % bar */}
@@ -66,7 +66,7 @@ function JobDetailPage() {
 
         {/* Recommendation */}
         <div className="mt-4 rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 dark:bg-brand-900/20 dark:text-brand-400">
-          {job.fit_score.recommendation}
+          {job.fit_score?.recommendation}
         </div>
 
         <a
@@ -84,7 +84,7 @@ function JobDetailPage() {
         <div className="surface-card p-5">
           <h2 className="mb-3 font-bold text-ink dark:text-slate-100">Why you're a fit</h2>
           <ul className="space-y-2">
-            {job.fit_score.why_fit.map((item) => (
+            {(job.fit_score?.why_fit ?? []).map((item) => (
               <li key={item} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
                 <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-500" />
                 {item}
@@ -94,9 +94,9 @@ function JobDetailPage() {
         </div>
         <div className="surface-card p-5">
           <h2 className="mb-3 font-bold text-ink dark:text-slate-100">Gaps to be aware of</h2>
-          {job.fit_score.gaps.length > 0 ? (
+          {(job.fit_score?.gaps ?? []).length > 0 ? (
             <ul className="space-y-2">
-              {job.fit_score.gaps.map((item) => (
+              {(job.fit_score?.gaps ?? []).map((item) => (
                 <li key={item} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
                   <XCircle size={16} className="mt-0.5 shrink-0 text-amber-500" />
                   {item}

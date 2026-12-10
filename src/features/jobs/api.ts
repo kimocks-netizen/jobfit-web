@@ -15,11 +15,15 @@ export const getJobs = (params?: { fit_threshold?: number; work_mode?: string })
 export const getJob = (id: string): Promise<JobResult> =>
   api.get(`/jobs/${id}`)
 
+export const starJob = (id: string): Promise<{ starred: boolean }> =>
+  api.patch(`/jobs/${id}/star`)
+
 export const triggerSearch = (body: {
   query: string
   location?: string
   work_mode?: string
   fit_threshold?: number
+  job_source?: string
 }): Promise<{ session_id: string; message: string }> =>
   api.post('/jobs/search', body)
 

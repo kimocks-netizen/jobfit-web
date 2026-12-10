@@ -19,3 +19,6 @@ export const tailorCV = (data: {
 
 export const deleteTailoredCV = (id: string): Promise<void> =>
   api.delete(`/tailored-cvs/${id}`)
+
+export const updateTailoredCV = (id: string, data: { cv_content?: string; job_title?: string; company?: string }): Promise<TailoredCV> =>
+  api.patch(`/tailored-cvs/${id}`, data)
