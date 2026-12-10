@@ -76,12 +76,14 @@ function Dashboard() {
         {topJobs.length > 0 ? (
           <div className="space-y-3">
             {topJobs.map(job => (
-              <div key={job.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-4 dark:border-slate-700">
-                <div>
-                  <p className="font-semibold text-ink dark:text-slate-100">{job.title}</p>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{job.company} · {job.location}</p>
-                </div>
-                {job.fit_score && <FitScoreBadge label={job.fit_score.fit_label} pct={job.fit_score.fit_pct} />}
+              <div key={job.id} className="rounded-xl border border-slate-100 p-4 dark:border-slate-700">
+                {job.fit_score && (
+                  <div className="mb-2">
+                    <FitScoreBadge label={job.fit_score.fit_label} pct={job.fit_score.fit_pct} />
+                  </div>
+                )}
+                <p className="font-semibold text-ink dark:text-slate-100 truncate">{job.title}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 truncate">{job.company} · {job.location}</p>
               </div>
             ))}
           </div>
