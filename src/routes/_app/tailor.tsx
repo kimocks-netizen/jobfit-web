@@ -2,9 +2,10 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { ChevronDown, ChevronUp, Copy, Download, Edit3, ExternalLink, Loader2, Save, Sparkles, SplitSquareHorizontal, Trash2, X, XCircle } from 'lucide-react'
+import { ChevronDown, ChevronUp, CheckCircle2, Copy, Download, Edit3, ExternalLink, Loader2, Save, Sparkles, SplitSquareHorizontal, Trash2, X, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTailoredCVs, useTailorCV, useDeleteTailoredCV, useUpdateTailoredCV } from '@/features/tailor/mutations'
+import { useCreateApplication } from '@/features/applications/mutations'
 import { useCV } from '@/features/cv'
 import { useProfile } from '@/features/profile'
 import { downloadCVAsPDF } from '@/lib/download-cv'
@@ -65,7 +66,13 @@ function CVSheet({ content, profile, subtitle }: { content: string; profile?: Re
   )
 }
 
-function A4CV({ cv, originalContent, profile, applyUrl }: { cv: TailoredCV; originalContent?: string; profile?: ReturnType<typeof useProfile>['data']; applyUrl?: string }) {
+function A4CV({ cv, originalContent, profile, applyUrl, onApply }: {
+  cv: TailoredCV
+  originalContent?: string
+  profile?: ReturnType<typeof useProfile>['data']
+  applyUrl?: string
+  onApply?: () => void
+}) {
   const [editing, setEditing]   = useState(false)
   const [draft, setDraft]       = useState(cv.cv_content)
   const [comparing, setComparing] = useState(false)
@@ -116,14 +123,15 @@ function A4CV({ cv, originalContent, profile, applyUrl }: { cv: TailoredCV; orig
               <Download size={13} /> Download PDF
             </button>
             {applyUrl && (
-              <a
-                href={applyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                onClick={() => {
+                  window.open(applyUrl, '_blank', 'noopener,noreferrer')
+                  onApply?.()
+                }}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
               >
                 <ExternalLink size={13} /> Apply Now
-              </a>
+              </button>
             )}
           </>
         ) : (
@@ -185,6 +193,8 @@ function TailorPage() {
   const [notes, setNotes]       = useState('')
   const [result, setResult]     = useState<TailoredCV | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
+  const [applyModal, setApplyModal] = useState(false)
+  const [applyDate, setApplyDate] = useState(() => new Date().toISOString().split('T')[0])
 
   useEffect(() => {
     if (jdParam) setJd(jdParam)
@@ -198,6 +208,7 @@ function TailorPage() {
   const { mutate: deleteCv }          = useDeleteTailoredCV()
   const { data: cvMeta }              = useCV()
   const { data: profile }             = useProfile()
+  const { mutate: createApp, isPending: savingApp } = useCreateApplication()
   const originalContent               = cvMeta?.cv_content ?? undefined
 
   function handleTailor() {
@@ -255,7 +266,7 @@ function TailorPage() {
       {/* Result */}
       {result && (
         <div className="space-y-4">
-          <A4CV cv={result} originalContent={originalContent} profile={profile} applyUrl={applyUrl || undefined} />
+          <A4CV cv={result} originalContent={originalContent} profile={profile} applyUrl={applyUrl || undefined} onApply={() => setApplyModal(true)} />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="surface-card p-5">
               <h3 className="mb-3 font-bold text-ink dark:text-slate-100">Gaps identified</h3>
@@ -313,6 +324,68 @@ function TailorPage() {
                 )}
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Apply modal */}
+      {applyModal && result && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setApplyModal(false)} />
+          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30">
+                <CheckCircle2 size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold text-ink dark:text-slate-100">Track this application?</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Add it to your Applications tracker</p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <p className="mb-1 text-xs font-medium text-slate-500">Role</p>
+                <p className="text-sm font-semibold text-ink dark:text-slate-100">{result.job_title ?? 'Unknown role'}</p>
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-medium text-slate-500">Company</p>
+                <p className="text-sm font-semibold text-ink dark:text-slate-100">{result.company ?? 'Unknown company'}</p>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-500">Date applied</label>
+                <input
+                  type="date"
+                  value={applyDate}
+                  onChange={e => setApplyDate(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                />
+              </div>
+            </div>
+
+            <div className="mt-5 flex gap-2">
+              <button
+                onClick={() => createApp({
+                  job_title: result.job_title ?? 'Unknown role',
+                  company: result.company ?? 'Unknown company',
+                  apply_url: applyUrl || null,
+                  status: 'applied',
+                  applied_date: applyDate,
+                  tailored_cv_id: result.id,
+                }, { onSuccess: () => { toast.success('Application saved!'); setApplyModal(false) } })}
+                disabled={savingApp}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50"
+              >
+                {savingApp ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+                Yes, save it
+              </button>
+              <button
+                onClick={() => setApplyModal(false)}
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+              >
+                Skip
+              </button>
+            </div>
           </div>
         </div>
       )}
