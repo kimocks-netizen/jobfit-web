@@ -125,7 +125,7 @@ function JobDetailPage() {
         </div>
         <Link
           to="/tailor"
-          search={{ jd: job.description, jobTitle: job.title, company: job.company, applyUrl: job.apply_url ?? '', workMode: job.work_mode ?? '', salaryMin: job.salary_min ?? null }}
+          search={{ jd: job.description, jobTitle: job.title, company: job.company, applyUrl: job.apply_url ?? '', workMode: job.work_mode ?? '', salaryMin: job.salary_min ?? null, jobId: job.id }}
           className="primary-button shrink-0"
         >
           Tailor CV

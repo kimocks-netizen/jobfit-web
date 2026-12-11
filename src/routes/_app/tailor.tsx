@@ -19,6 +19,7 @@ export const Route = createFileRoute('/_app/tailor')({
     applyUrl: typeof s.applyUrl === 'string' ? s.applyUrl : '',
     workMode: typeof s.workMode === 'string' ? s.workMode : '',
     salaryMin: typeof s.salaryMin === 'number' ? s.salaryMin : null,
+    jobId:    typeof s.jobId    === 'string' ? s.jobId    : '',
   }),
   component: TailorPage,
 })
@@ -186,7 +187,7 @@ function A4CV({ cv, originalContent, profile, applyUrl, onApply }: {
 }
 
 function TailorPage() {
-  const { jd: jdParam, jobTitle: jobTitleParam, company: companyParam, applyUrl: applyUrlParam, workMode: workModeParam, salaryMin: salaryMinParam } = Route.useSearch()
+  const { jd: jdParam, jobTitle: jobTitleParam, company: companyParam, applyUrl: applyUrlParam, workMode: workModeParam, salaryMin: salaryMinParam, jobId: jobIdParam } = Route.useSearch()
 
   const [jd, setJd]             = useState(jdParam)
   const [jobTitle, setJobTitle] = useState(jobTitleParam)
@@ -201,6 +202,7 @@ function TailorPage() {
   const [applySalary, setApplySalary] = useState<string>(salaryMinParam ? String(salaryMinParam) : '')
   const [applyFollowUp, setApplyFollowUp] = useState('')
   const [applyNotes, setApplyNotes] = useState('')
+  const [applyJobId] = useState(jobIdParam)
 
   useEffect(() => {
     if (jdParam) setJd(jdParam)
@@ -441,6 +443,7 @@ function TailorPage() {
             <div className="flex gap-2 px-6 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button
                 onClick={() => createApp({
+                  job_id: applyJobId || null,
                   job_title: result.job_title ?? 'Unknown role',
                   company: result.company ?? 'Unknown company',
                   apply_url: applyUrl || null,

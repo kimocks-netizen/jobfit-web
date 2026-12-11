@@ -47,6 +47,7 @@ export interface JobResult {
 
 export interface Application {
   id: string
+  job_id: string | null
   job_title: string
   company: string
   apply_url: string | null
