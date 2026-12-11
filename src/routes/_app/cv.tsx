@@ -3,11 +3,12 @@ import { useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
-  CheckCircle2, Clock, Edit3, Eye, FileText,
+  CheckCircle2, Clock, Download, Edit3, Eye, FileText,
   Loader2, RefreshCw, Save, Trash2, UploadCloud, X, XCircle,
 } from 'lucide-react'
 import { useCV, useUploadCV, useDeleteCV, useSyncCV, useUpdateCVContent } from '@/features/cv'
 import { useProfile } from '@/features/profile'
+import { downloadCVAsPDF } from '@/lib/download-cv'
 
 export const Route = createFileRoute('/_app/cv')({
   component: CVPage,
@@ -131,6 +132,19 @@ function CVPage() {
                 {syncing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
                 Re-sync
               </button>
+
+              {cv.cv_content && (
+                <button
+                  onClick={() => downloadCVAsPDF(
+                    cv.cv_content!,
+                    `CV_${profile?.full_name?.replace(/\s+/g, '_') ?? 'JobFit'}.pdf`,
+                    profile,
+                  )}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  <Download size={13} /> Download PDF
+                </button>
+              )}
 
               <button
                 onClick={() => inputRef.current?.click()}

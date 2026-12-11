@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { useTailoredCVs, useTailorCV, useDeleteTailoredCV, useUpdateTailoredCV } from '@/features/tailor/mutations'
 import { useCV } from '@/features/cv'
 import { useProfile } from '@/features/profile'
+import { downloadCVAsPDF } from '@/lib/download-cv'
 import type { TailoredCV } from '@/types'
 
 export const Route = createFileRoute('/_app/tailor')({
@@ -18,70 +19,6 @@ export const Route = createFileRoute('/_app/tailor')({
   }),
   component: TailorPage,
 })
-
-async function downloadCV(cv: TailoredCV) {
-  const { jsPDF } = await import('jspdf')
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
-  const W = pdf.internal.pageSize.getWidth()
-  const H = pdf.internal.pageSize.getHeight()
-  const L = 14, R = W - 14
-  const SAFE_B = H - 14
-  let y = 14, page = 1
-
-  const hex = (h: string): [number, number, number] => [
-    parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16),
-  ]
-
-  const drawFooter = () => {
-    pdf.setDrawColor(...hex('#e5e7eb'))
-    pdf.setLineWidth(0.3)
-    pdf.line(L, H - 12, R, H - 12)
-    pdf.setFont('helvetica', 'normal')
-    pdf.setFontSize(7)
-    pdf.setTextColor(150, 150, 150)
-    pdf.text(`Page ${page}`, W / 2, H - 5, { align: 'center' })
-  }
-
-  const addPage = () => { drawFooter(); pdf.addPage(); page++; y = 14 }
-  const need = (mm: number) => { if (y + mm > SAFE_B) addPage() }
-
-  for (const raw of cv.cv_content.split('\n')) {
-    const line = raw.trimEnd()
-    if (line.startsWith('# ')) {
-      need(10); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.setTextColor(...hex('#0f172a'))
-      pdf.text(line.slice(2), W / 2, y, { align: 'center' }); y += 8
-    } else if (line.startsWith('## ')) {
-      need(10); y += 2; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(...hex('#2563eb'))
-      pdf.text(line.slice(3).toUpperCase(), L, y)
-      pdf.setDrawColor(...hex('#e2e8f0')); pdf.setLineWidth(0.3); pdf.line(L, y + 1.5, R, y + 1.5); y += 6
-    } else if (line.startsWith('### ')) {
-      need(7); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(...hex('#1e293b'))
-      pdf.text(line.slice(4), L, y); y += 5
-    } else if (line.startsWith('- ') || line.startsWith('* ')) {
-      const text = line.slice(2).replace(/\*\*(.*?)\*\*/g, '$1')
-      const wrapped = pdf.splitTextToSize(`• ${text}`, R - L - 4)
-      need(wrapped.length * 4.5 + 1); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(...hex('#475569'))
-      pdf.text(wrapped, L + 3, y); y += wrapped.length * 4.5 + 1
-    } else if (line.trim() === '' || line.trim() === '---') {
-      y += 2
-    } else {
-      const text = line.replace(/\*\*(.*?)\*\*/g, '$1')
-      const wrapped = pdf.splitTextToSize(text, R - L)
-      need(wrapped.length * 4.5 + 1); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(...hex('#475569'))
-      pdf.text(wrapped, L, y); y += wrapped.length * 4.5 + 1
-    }
-  }
-
-  drawFooter()
-  const filename = `CV${cv.job_title ? `_${cv.job_title.replace(/[^a-z0-9]/gi, '_')}` : ''}${cv.company ? `_${cv.company.replace(/[^a-z0-9]/gi, '_')}` : ''}.pdf`
-  const blob = pdf.output('blob')
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url; a.download = filename
-  document.body.appendChild(a); a.click(); document.body.removeChild(a)
-  setTimeout(() => URL.revokeObjectURL(url), 10000)
-  toast.success('CV downloaded')
-}
 
 const proseCls = `prose prose-sm max-w-none [&_p]:text-justify [&_li]:text-justify
   prose-h1:text-xl prose-h1:font-black prose-h1:text-slate-900 prose-h1:mb-1
@@ -167,7 +104,11 @@ function A4CV({ cv, originalContent, profile, applyUrl }: { cv: TailoredCV; orig
               <Copy size={13} /> Copy
             </button>
             <button
-              onClick={() => downloadCV(cv)}
+              onClick={() => downloadCVAsPDF(
+              cv.cv_content,
+              `CV${cv.job_title ? `_${cv.job_title.replace(/[^a-z0-9]/gi, '_')}` : ''}${cv.company ? `_${cv.company.replace(/[^a-z0-9]/gi, '_')}` : ''}.pdf`,
+              profile,
+            )}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
               <Download size={13} /> Download PDF

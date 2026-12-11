@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { Logo } from '@/components/shared/Logo'
 
 export function Footer() {
@@ -9,9 +10,9 @@ export function Footer() {
           © {new Date().getFullYear()} JobFit AI. Smarter jobs. Better matches.
         </p>
         <div className="flex flex-wrap gap-5 text-sm text-slate-500 dark:text-slate-400">
-          <a href="/privacy" className="hover:text-brand-600">Privacy</a>
-          <a href="/terms" className="hover:text-brand-600">Terms</a>
-          <a href="/contact" className="hover:text-brand-600">Contact</a>
+          <Link to="/privacy" className="hover:text-brand-600">Privacy</Link>
+          <Link to="/terms" className="hover:text-brand-600">Terms</Link>
+          <a href="mailto:legal@jobfitai.co.za" className="hover:text-brand-600">Contact</a>
         </div>
       </div>
     </footer>
