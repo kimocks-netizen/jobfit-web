@@ -1,4 +1,5 @@
 import { ArrowUpRight, Briefcase, MapPin, Clock, Star } from 'lucide-react'
+import { motion } from 'motion/react'
 import type { JobResult } from '@/types'
 import { FitScoreBadge } from './FitScoreBadge'
 import { useStarJob } from '@/features/jobs/mutations'
@@ -19,12 +20,15 @@ function formatSalary(min: number | null, max: number | null, currency: string) 
   return `Up to ${fmt(max!)}`
 }
 
-export function JobCard({ job, onClick }: { job: JobResult; onClick: () => void }) {
+export function JobCard({ job, onClick, index = 0 }: { job: JobResult; onClick: () => void; index?: number }) {
   const salary = formatSalary(job.salary_min, job.salary_max, job.salary_currency)
   const { mutate: star } = useStarJob()
 
   return (
-    <article
+    <motion.article
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.05 }}
       onClick={onClick}
       className="surface-card cursor-pointer p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-soft overflow-hidden"
     >
@@ -59,6 +63,6 @@ export function JobCard({ job, onClick }: { job: JobResult; onClick: () => void 
         {job.work_mode && <span className="flex shrink-0 items-center gap-1"><Briefcase size={11} /> {job.work_mode}</span>}
         {salary && <span className="flex shrink-0 items-center gap-1"><Clock size={11} /> {salary}</span>}
       </div>
-    </article>
+    </motion.article>
   )
 }

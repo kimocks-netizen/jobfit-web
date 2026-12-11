@@ -1,11 +1,19 @@
 import { Link } from '@tanstack/react-router'
+import { motion } from 'motion/react'
 import { ArrowRight, BriefcaseBusiness, CheckCircle2, Clock3, Laptop, MapPin } from 'lucide-react'
 
 export function FeaturedJob() {
   return (
     <section id="jobs" className="container-width py-16 sm:py-20">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-        <div className="flex flex-col justify-center">
+
+        <motion.div
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col justify-center"
+        >
           <p className="text-sm font-bold uppercase tracking-widest text-brand-600">
             Your next opportunity
           </p>
@@ -19,9 +27,15 @@ export function FeaturedJob() {
           <Link to="/register" className="primary-button mt-7 w-fit">
             Get Started Free <ArrowRight size={17} />
           </Link>
-        </div>
+        </motion.div>
 
-        <div className="surface-card overflow-hidden p-5 sm:p-7">
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="surface-card overflow-hidden p-5 sm:p-7"
+        >
           <div className="mb-5 flex items-center justify-between">
             <h3 className="flex items-center gap-2 font-bold text-ink dark:text-slate-100">
               <BriefcaseBusiness size={19} className="text-brand-600" />
@@ -50,15 +64,18 @@ export function FeaturedJob() {
           <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
             <div>
               <p className="mb-3 text-sm font-bold text-ink dark:text-slate-100">Why you're a fit</p>
-              {[
-                'Strong technical skills match',
-                'Relevant experience',
-                'Career goals alignment',
-              ].map((item) => (
-                <p key={item} className="mb-2 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+              {['Strong technical skills match', 'Relevant experience', 'Career goals alignment'].map((item, i) => (
+                <motion.p
+                  key={item}
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: 0.3 + i * 0.08 }}
+                  className="mb-2 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300"
+                >
                   <CheckCircle2 size={16} className="shrink-0 text-emerald-500" />
                   {item}
-                </p>
+                </motion.p>
               ))}
             </div>
             <div className="rounded-xl bg-brand-50 p-4">
@@ -76,7 +93,7 @@ export function FeaturedJob() {
           >
             Find Your Matches <ArrowRight size={17} />
           </Link>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

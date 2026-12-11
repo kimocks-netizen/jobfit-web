@@ -178,8 +178,8 @@ function JobsPage() {
 
           {/* Grid */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {paginated.map(job => (
-              <JobCard key={job.id} job={job} onClick={() => setSelectedJobId(job.id)} />
+            {paginated.map((job, i) => (
+              <JobCard key={job.id} job={job} index={i} onClick={() => setSelectedJobId(job.id)} />
             ))}
           </div>
 

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { motion } from 'motion/react'
 import { BarChart3, BriefcaseBusiness, FileText, Sparkles, Sun, Sunset, Moon } from 'lucide-react'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useJobs } from '@/features/jobs/queries'
@@ -48,8 +49,14 @@ function Dashboard() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="surface-card p-4">
+        {stats.map(({ label, value, icon: Icon, color }, i) => (
+          <motion.div
+            key={label}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: i * 0.08 }}
+            className="surface-card p-4"
+          >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
@@ -59,12 +66,17 @@ function Dashboard() {
                 <Icon size={18} />
               </div>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
 
       {/* Top matches */}
-      <div className="surface-card p-5">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.35 }}
+        className="surface-card p-5"
+      >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-bold text-ink dark:text-slate-100">Top Job Matches</h2>
           {jobs.length > 0 && (
@@ -92,7 +104,7 @@ function Dashboard() {
             No job matches yet — <Link to="/jobs" className="text-brand-600 hover:underline">run a search</Link> to get started.
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   )
 }
