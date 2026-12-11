@@ -114,6 +114,8 @@ export interface CVMeta {
 
 export type JobSource = 'auto' | 'jsearch' | 'adzuna' | 'careerjet'
 
+export type CVHeaderStyle = 'blue' | 'image'
+
 export interface UserProfile {
   id: string
   full_name: string
@@ -134,6 +136,7 @@ export interface UserProfile {
   avoid_keywords: string[]
   summary: string | null
   job_source_preference: JobSource
+  cv_header_style: CVHeaderStyle
 }
 
 export interface AuthResponse {

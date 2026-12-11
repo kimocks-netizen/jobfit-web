@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { FileText, Info, Loader2, Plus, Save, X } from 'lucide-react'
-import type { JobSource, UserProfile, WorkMode } from '@/types'
+import type { CVHeaderStyle, JobSource, UserProfile, WorkMode } from '@/types'
 import { useProfile, useUpdateProfile } from '@/features/profile'
 
 export const Route = createFileRoute('/_app/profile')({
@@ -327,6 +327,62 @@ function ProfilePage() {
 
       <SectionCard title="Certifications">
         <TagList items={form.certifications} onRemove={i => removeFromList('certifications', i)} onAdd={v => addToList('certifications', v)} placeholder="e.g. AWS Certified Developer" />
+      </SectionCard>
+
+      <SectionCard title="CV Header Style">
+        <p className="mb-4 text-xs text-slate-400">Choose how your name and contact info appear at the top of downloaded CVs.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            {
+              value: 'blue' as CVHeaderStyle,
+              label: 'Classic Blue',
+              description: 'Clean blue gradient background — works on all devices',
+              preview: (
+                <div className="h-14 w-full rounded-lg" style={{ background: 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)' }}>
+                  <div className="flex h-full flex-col items-center justify-center">
+                    <div className="h-2 w-24 rounded bg-slate-700/40" />
+                    <div className="mt-1 h-1.5 w-16 rounded bg-blue-600/40" />
+                  </div>
+                </div>
+              ),
+            },
+            {
+              value: 'image' as CVHeaderStyle,
+              label: 'Custom Banner',
+              description: 'Your resume-header.png image — matches the CV page view',
+              preview: (
+                <div className="relative h-14 w-full overflow-hidden rounded-lg">
+                  <img src="/images/resume-header.png" alt="" className="h-full w-full object-cover object-center" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <div className="h-2 w-24 rounded bg-black/30" />
+                    <div className="mt-1 h-1.5 w-16 rounded bg-black/20" />
+                  </div>
+                </div>
+              ),
+            },
+          ] as const).map(({ value, label, description, preview }) => (
+            <button
+              key={value}
+              onClick={() => set('cv_header_style', value)}
+              className={`rounded-xl border-2 p-3 text-left transition ${
+                form.cv_header_style === value
+                  ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/20'
+                  : 'border-slate-200 hover:border-brand-300 dark:border-slate-700'
+              }`}
+            >
+              {preview}
+              <div className="mt-2.5 flex items-center gap-2">
+                <div className={`h-3.5 w-3.5 rounded-full border-2 ${
+                  form.cv_header_style === value
+                    ? 'border-brand-500 bg-brand-500'
+                    : 'border-slate-300 dark:border-slate-600'
+                }`} />
+                <span className="text-xs font-semibold text-ink dark:text-slate-100">{label}</span>
+              </div>
+              <p className="mt-0.5 pl-5 text-xs text-slate-400">{description}</p>
+            </button>
+          ))}
+        </div>
       </SectionCard>
 
       <SectionCard title="Avoid Keywords">

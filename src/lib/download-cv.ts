@@ -14,6 +14,7 @@ export async function downloadCVAsPDF(
   cvContent: string,
   filename: string,
   profile?: DownloadProfile,
+  headerStyle: 'blue' | 'image' = 'blue',
 ) {
   const { jsPDF } = await import('jspdf')
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' })
@@ -44,11 +45,31 @@ export async function downloadCVAsPDF(
   const addPage = () => { drawFooter(); pdf.addPage(); page++; y = 14 }
   const need = (mm: number) => { if (y + mm > SAFE_B) addPage() }
 
-  // ── Header block (replaces the banner image in PDF) ──────────────────────
+  // ── Header block ──────────────────────────────────────────────────────────
   if (profile?.full_name) {
-    // Background rect
-    pdf.setFillColor(...hex('#dbeafe'))
-    pdf.roundedRect(0, 0, W, 38, 0, 0, 'F')
+    const HEADER_H = 38
+
+    if (headerStyle === 'image') {
+      // Fetch resume-header.png and embed as image
+      try {
+        const resp = await fetch('/images/resume-header.png')
+        const blob = await resp.blob()
+        const base64 = await new Promise<string>((resolve) => {
+          const reader = new FileReader()
+          reader.onloadend = () => resolve(reader.result as string)
+          reader.readAsDataURL(blob)
+        })
+        pdf.addImage(base64, 'PNG', 0, 0, W, HEADER_H)
+      } catch {
+        // Fallback to blue if image fails
+        pdf.setFillColor(...hex('#dbeafe'))
+        pdf.roundedRect(0, 0, W, HEADER_H, 0, 0, 'F')
+      }
+    } else {
+      // Classic blue gradient
+      pdf.setFillColor(...hex('#dbeafe'))
+      pdf.roundedRect(0, 0, W, HEADER_H, 0, 0, 'F')
+    }
 
     // Name
     pdf.setFont('helvetica', 'bold')
@@ -81,7 +102,7 @@ export async function downloadCVAsPDF(
       pdf.text(wrapped, W / 2, 26, { align: 'center' })
     }
 
-    y = 44 // start content below header
+    y = 44
   }
 
   // ── CV content ────────────────────────────────────────────────────────────

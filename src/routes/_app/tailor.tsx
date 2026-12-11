@@ -108,6 +108,7 @@ function A4CV({ cv, originalContent, profile, applyUrl }: { cv: TailoredCV; orig
               cv.cv_content,
               `CV${cv.job_title ? `_${cv.job_title.replace(/[^a-z0-9]/gi, '_')}` : ''}${cv.company ? `_${cv.company.replace(/[^a-z0-9]/gi, '_')}` : ''}.pdf`,
               profile as Parameters<typeof downloadCVAsPDF>[2],
+              profile?.cv_header_style ?? 'blue',
             )}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >

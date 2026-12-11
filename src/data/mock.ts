@@ -561,6 +561,7 @@ export const mockProfile: UserProfile = {
   linkedin_url: 'https://linkedin.com/in/brynetinashechikomo',
   portfolio_url: null,
   job_source_preference: 'jsearch',
+  cv_header_style: 'image',
   job_titles: ['AI Engineer', 'Full-Stack Software Engineer', 'Cloud Engineer', 'Senior Software Engineer'],
   skills: [
     'Python', 'FastAPI', 'Django', 'Django REST Framework', 'Node.js', 'Express.js',
