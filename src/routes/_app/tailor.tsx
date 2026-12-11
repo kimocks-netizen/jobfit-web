@@ -17,6 +17,8 @@ export const Route = createFileRoute('/_app/tailor')({
     jobTitle: typeof s.jobTitle === 'string' ? s.jobTitle : '',
     company:  typeof s.company  === 'string' ? s.company  : '',
     applyUrl: typeof s.applyUrl === 'string' ? s.applyUrl : '',
+    workMode: typeof s.workMode === 'string' ? s.workMode : '',
+    salaryMin: typeof s.salaryMin === 'number' ? s.salaryMin : null,
   }),
   component: TailorPage,
 })
@@ -184,7 +186,7 @@ function A4CV({ cv, originalContent, profile, applyUrl, onApply }: {
 }
 
 function TailorPage() {
-  const { jd: jdParam, jobTitle: jobTitleParam, company: companyParam, applyUrl: applyUrlParam } = Route.useSearch()
+  const { jd: jdParam, jobTitle: jobTitleParam, company: companyParam, applyUrl: applyUrlParam, workMode: workModeParam, salaryMin: salaryMinParam } = Route.useSearch()
 
   const [jd, setJd]             = useState(jdParam)
   const [jobTitle, setJobTitle] = useState(jobTitleParam)
@@ -195,13 +197,19 @@ function TailorPage() {
   const [expanded, setExpanded] = useState<string | null>(null)
   const [applyModal, setApplyModal] = useState(false)
   const [applyDate, setApplyDate] = useState(() => new Date().toISOString().split('T')[0])
+  const [applyWorkMode, setApplyWorkMode] = useState(workModeParam)
+  const [applySalary, setApplySalary] = useState<string>(salaryMinParam ? String(salaryMinParam) : '')
+  const [applyFollowUp, setApplyFollowUp] = useState('')
+  const [applyNotes, setApplyNotes] = useState('')
 
   useEffect(() => {
     if (jdParam) setJd(jdParam)
     if (jobTitleParam) setJobTitle(jobTitleParam)
     if (companyParam) setCompany(companyParam)
     if (applyUrlParam) setApplyUrl(applyUrlParam)
-  }, [jdParam, jobTitleParam, companyParam, applyUrlParam])
+    if (workModeParam) setApplyWorkMode(workModeParam)
+    if (salaryMinParam) setApplySalary(String(salaryMinParam))
+  }, [jdParam, jobTitleParam, companyParam, applyUrlParam, workModeParam, salaryMinParam])
 
   const { data: history }             = useTailoredCVs()
   const { mutate: tailor, isPending } = useTailorCV()
@@ -332,38 +340,105 @@ function TailorPage() {
       {applyModal && result && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setApplyModal(false)} />
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-900">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30">
+          <div className="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl dark:bg-slate-900 flex flex-col max-h-[90vh]">
+
+            {/* Header */}
+            <div className="flex items-center gap-3 px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30">
                 <CheckCircle2 size={20} />
               </div>
-              <div>
-                <h3 className="font-bold text-ink dark:text-slate-100">Track this application?</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Add it to your Applications tracker</p>
+              <div className="flex-1">
+                <h3 className="font-bold text-ink dark:text-slate-100">Track this application</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Save to your Applications tracker</p>
               </div>
+              <button onClick={() => setApplyModal(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <X size={18} />
+              </button>
             </div>
 
-            <div className="space-y-3">
-              <div>
-                <p className="mb-1 text-xs font-medium text-slate-500">Role</p>
-                <p className="text-sm font-semibold text-ink dark:text-slate-100">{result.job_title ?? 'Unknown role'}</p>
+            {/* Scrollable body */}
+            <div className="overflow-y-auto px-6 py-4 space-y-4">
+
+              {/* Role + Company — read only, pre-filled */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-500">Role</label>
+                  <p className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm font-semibold text-ink dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    {result.job_title ?? 'Unknown role'}
+                  </p>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-500">Company</label>
+                  <p className="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-sm font-semibold text-ink dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    {result.company ?? 'Unknown company'}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="mb-1 text-xs font-medium text-slate-500">Company</p>
-                <p className="text-sm font-semibold text-ink dark:text-slate-100">{result.company ?? 'Unknown company'}</p>
+
+              {/* Date applied + Work mode */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-500">Date applied <span className="text-red-400">*</span></label>
+                  <input
+                    type="date"
+                    value={applyDate}
+                    onChange={e => setApplyDate(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-500">Work mode</label>
+                  <select
+                    value={applyWorkMode}
+                    onChange={e => setApplyWorkMode(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    <option value="">— Select —</option>
+                    <option value="remote">Remote</option>
+                    <option value="hybrid">Hybrid</option>
+                    <option value="onsite">Onsite</option>
+                  </select>
+                </div>
               </div>
+
+              {/* Salary + Follow-up date */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-500">Salary offered (ZAR)</label>
+                  <input
+                    type="number"
+                    value={applySalary}
+                    onChange={e => setApplySalary(e.target.value)}
+                    placeholder="e.g. 65000"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-500">Follow-up date</label>
+                  <input
+                    type="date"
+                    value={applyFollowUp}
+                    onChange={e => setApplyFollowUp(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                </div>
+              </div>
+
+              {/* Notes */}
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-500">Date applied</label>
-                <input
-                  type="date"
-                  value={applyDate}
-                  onChange={e => setApplyDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                <label className="mb-1 block text-xs font-medium text-slate-500">Notes</label>
+                <textarea
+                  value={applyNotes}
+                  onChange={e => setApplyNotes(e.target.value)}
+                  placeholder="e.g. Spoke to recruiter, referral from John..."
+                  rows={3}
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500"
                 />
               </div>
             </div>
 
-            <div className="mt-5 flex gap-2">
+            {/* Footer */}
+            <div className="flex gap-2 px-6 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800">
               <button
                 onClick={() => createApp({
                   job_title: result.job_title ?? 'Unknown role',
@@ -371,13 +446,16 @@ function TailorPage() {
                   apply_url: applyUrl || null,
                   status: 'applied',
                   applied_date: applyDate,
+                  follow_up_date: applyFollowUp || null,
                   tailored_cv_id: result.id,
+                  notes: applyNotes || null,
+                  salary_offered: applySalary ? Number(applySalary) : null,
                 }, { onSuccess: () => { toast.success('Application saved!'); setApplyModal(false) } })}
                 disabled={savingApp}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-50"
               >
                 {savingApp ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
-                Yes, save it
+                Save Application
               </button>
               <button
                 onClick={() => setApplyModal(false)}
