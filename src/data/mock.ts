@@ -29,7 +29,7 @@ export const mockJobs: JobResult[] = [
     salary_max: 85000,
     salary_currency: 'ZAR',
     salary_raw: 'ZAR 65 000 – 85 000 per month',
-    job_id: null,
+  
   apply_url: 'https://za.indeed.com/viewjob?jk=abc123',
     employer_logo: null,
     posted_at: '2026-12-08T09:00:00Z',
@@ -83,7 +83,7 @@ Requirements:
     salary_max: 65000,
     salary_currency: 'ZAR',
     salary_raw: 'ZAR 45 000 – 65 000 per month',
-    job_id: null,
+  
   apply_url: 'https://za.simplyhired.com/job/xyz456',
     employer_logo: null,
     posted_at: '2026-12-07T14:30:00Z',
@@ -136,7 +136,7 @@ Requirements:
     salary_max: 75000,
     salary_currency: 'ZAR',
     salary_raw: 'ZAR 55 000 – 75 000 per month',
-    job_id: null,
+  
   apply_url: 'https://za.indeed.com/viewjob?jk=def789',
     employer_logo: null,
     posted_at: '2026-12-06T11:00:00Z',
@@ -191,7 +191,7 @@ Requirements:
     salary_max: 60000,
     salary_currency: 'ZAR',
     salary_raw: 'ZAR 40 000 – 60 000 per month',
-    job_id: null,
+  
   apply_url: 'https://jobviewtrack.com/v2/abc',
     employer_logo: null,
     posted_at: '2026-12-05T08:00:00Z',
@@ -244,7 +244,7 @@ Requirements:
     salary_max: 35000,
     salary_currency: 'ZAR',
     salary_raw: 'ZAR 25 000 – 35 000 per month',
-    job_id: null,
+  
   apply_url: 'https://www.adzuna.co.za/land/ad/5920820371',
     employer_logo: null,
     posted_at: '2026-12-09T07:00:00Z',
@@ -413,7 +413,7 @@ export const mockTenders: Tender[] = [
     reference_number: 'SITA/RFP/2026/047',
     value_estimate: 'R 2 500 000 – R 5 000 000',
     deadline: '2027-01-15T17:00:00Z',
-    job_id: null,
+  
   apply_url: 'https://www.sita.co.za/tenders',
     fit_label: 'excellent_fit',
     fit_pct: 79,
@@ -449,7 +449,7 @@ Phase 2: Migration Execution (Weeks 5–16)
     reference_number: 'COJ/ICT/2026/112',
     value_estimate: 'R 800 000 – R 1 500 000',
     deadline: '2026-12-31T17:00:00Z',
-    job_id: null,
+  
   apply_url: 'https://www.joburg.org.za/tenders',
     fit_label: 'strong_fit',
     fit_pct: 68,
@@ -472,7 +472,7 @@ Phase 2: Migration Execution (Weeks 5–16)
     reference_number: 'ABSA/SEC/2026/089',
     value_estimate: 'R 500 000 – R 1 200 000',
     deadline: '2026-12-20T17:00:00Z',
-    job_id: null,
+  
   apply_url: null,
     fit_label: 'good_fit',
     fit_pct: 42,
