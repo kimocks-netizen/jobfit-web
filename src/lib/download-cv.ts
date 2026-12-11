@@ -50,7 +50,6 @@ export async function downloadCVAsPDF(
     const HEADER_H = 38
 
     if (headerStyle === 'image') {
-      // Fetch resume-header.png and embed as image
       try {
         const resp = await fetch('/images/resume-header.png')
         const blob = await resp.blob()
@@ -59,16 +58,25 @@ export async function downloadCVAsPDF(
           reader.onloadend = () => resolve(reader.result as string)
           reader.readAsDataURL(blob)
         })
-        pdf.addImage(base64, 'PNG', 0, 0, W, HEADER_H)
+        // Calculate height preserving aspect ratio
+        const imgEl = await new Promise<HTMLImageElement>((resolve) => {
+          const img = new Image()
+          img.onload = () => resolve(img)
+          img.src = base64
+        })
+        const aspectRatio = imgEl.naturalHeight / imgEl.naturalWidth
+        const imgH = W * aspectRatio
+        pdf.addImage(base64, 'PNG', 0, 0, W, imgH)
+        y = imgH + 4
       } catch {
-        // Fallback to blue if image fails
         pdf.setFillColor(...hex('#dbeafe'))
         pdf.roundedRect(0, 0, W, HEADER_H, 0, 0, 'F')
+        y = HEADER_H + 4
       }
     } else {
-      // Classic blue gradient
       pdf.setFillColor(...hex('#dbeafe'))
       pdf.roundedRect(0, 0, W, HEADER_H, 0, 0, 'F')
+      y = HEADER_H + 4
     }
 
     // Name
@@ -101,8 +109,6 @@ export async function downloadCVAsPDF(
       const wrapped = pdf.splitTextToSize(contactLine, R - L)
       pdf.text(wrapped, W / 2, 26, { align: 'center' })
     }
-
-    y = 44
   }
 
   // ── CV content ────────────────────────────────────────────────────────────

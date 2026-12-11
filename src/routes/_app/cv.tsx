@@ -166,7 +166,7 @@ function CVPage() {
           </div>
 
           {/* ── A4 sheet ── */}
-          <div className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-white text-slate-900 shadow-xl" style={{ fontFamily: 'Inter, system-ui, sans-serif', colorScheme: 'light' }}>
+          <div className="mx-auto w-full max-w-[794px] rounded-2xl bg-white text-slate-900 shadow-xl" style={{ fontFamily: 'Inter, system-ui, sans-serif', colorScheme: 'light' }}>
 
             {/* Header banner */}
             <div className="relative" style={{ minHeight: '120px' }}>
