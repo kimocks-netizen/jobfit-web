@@ -30,8 +30,14 @@ export function JobCard({ job, onClick, index = 0 }: { job: JobResult; onClick: 
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
       onClick={onClick}
-      className="surface-card cursor-pointer p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-soft overflow-hidden"
+      className="surface-card relative cursor-pointer p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-soft overflow-hidden"
     >
+      {/* Applied ribbon */}
+      {job.applied && (
+        <div className="pointer-events-none absolute -right-6 top-4 z-10 w-24 rotate-45 bg-emerald-500 py-0.5 text-center text-[9px] font-black uppercase tracking-widest text-white shadow-sm">
+          Applied
+        </div>
+      )}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap min-w-0">

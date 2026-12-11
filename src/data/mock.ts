@@ -35,6 +35,7 @@ export const mockJobs: JobResult[] = [
     source: 'jsearch',
     publisher: 'Indeed',
     starred: false,
+    applied: false,
     description: `We are looking for a Senior AWS Cloud Engineer
 
 Key Responsibilities:
@@ -87,6 +88,7 @@ Requirements:
     source: 'jsearch',
     publisher: 'SimplyHired',
     starred: false,
+    applied: false,
     description: `Opennetworks is looking for a Full Stack Developer to build and maintain enterprise web applications for South Africa's leading brands.
 
 Key Responsibilities:
@@ -138,6 +140,7 @@ Requirements:
     source: 'adzuna',
     publisher: 'Adzuna',
     starred: false,
+    applied: false,
     description: `Nedbank is seeking a DevOps Engineer to support our cloud infrastructure and CI/CD pipelines.
 
 Key Responsibilities:
@@ -191,6 +194,7 @@ Requirements:
     source: 'careerjet',
     publisher: 'CareerJet',
     starred: false,
+    applied: false,
     description: `We are placing a Python Backend Developer for a fintech client based in Cape Town (fully remote).
 
 Key Responsibilities:
@@ -242,6 +246,7 @@ Requirements:
     source: 'adzuna',
     publisher: 'Adzuna',
     starred: false,
+    applied: false,
     description: `Entry-level cloud engineering role for a candidate looking to grow in AWS infrastructure.
 
 Requirements:

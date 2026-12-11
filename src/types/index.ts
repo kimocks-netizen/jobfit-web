@@ -41,6 +41,7 @@ export interface JobResult {
   publisher: string
   description: string
   starred: boolean
+  applied: boolean
   fit_score: FitScore | null
 }
 
