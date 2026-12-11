@@ -20,7 +20,8 @@ export const Route = createFileRoute('/_app/tailor')({
   component: TailorPage,
 })
 
-const proseCls = `prose prose-sm max-w-none [&_p]:text-justify [&_li]:text-justify
+const proseCls = `prose prose-sm max-w-none
+  [&_p]:text-justify [&_li]:text-justify [&_p]:hyphens-auto [&_li]:hyphens-auto
   prose-h1:text-xl prose-h1:font-black prose-h1:text-slate-900 prose-h1:mb-1
   prose-h2:text-xs prose-h2:font-bold prose-h2:tracking-widest prose-h2:uppercase prose-h2:text-brand-600 prose-h2:border-b prose-h2:border-slate-100 prose-h2:pb-1 prose-h2:mt-6 prose-h2:mb-3
   prose-h3:text-sm prose-h3:font-semibold prose-h3:text-slate-800 prose-h3:mt-4 prose-h3:mb-1
@@ -38,7 +39,7 @@ function CVSheet({ content, profile, subtitle }: { content: string; profile?: Re
           src="/images/resume-header.png"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
         />
         <div className="relative z-10 px-8 py-6 text-center text-black">
           <h2 className="text-2xl font-black tracking-tight">{profile?.full_name ?? ''}</h2>

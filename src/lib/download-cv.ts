@@ -142,7 +142,7 @@ export async function downloadCVAsPDF(
       const wrapped = pdf.splitTextToSize(text, R - L)
       need(wrapped.length * 4.5 + 1)
       pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(...hex('#475569'))
-      pdf.text(wrapped, L, y); y += wrapped.length * 4.5 + 1
+      pdf.text(wrapped, L, y, { align: 'justify', maxWidth: R - L }); y += wrapped.length * 4.5 + 1
     }
   }
 
