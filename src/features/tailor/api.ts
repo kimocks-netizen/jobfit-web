@@ -14,6 +14,7 @@ export const tailorCV = (data: {
   job_title?: string
   company?: string
   job_id?: string
+  notes?: string
 }): Promise<TailoredCV> =>
   api.post('/tailor', data)
 

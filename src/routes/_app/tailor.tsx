@@ -239,6 +239,7 @@ function TailorPage() {
   const [jobTitle, setJobTitle] = useState(jobTitleParam)
   const [company, setCompany]   = useState(companyParam)
   const [applyUrl, setApplyUrl] = useState(applyUrlParam)
+  const [notes, setNotes]       = useState('')
   const [result, setResult]     = useState<TailoredCV | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
 
@@ -259,7 +260,7 @@ function TailorPage() {
   function handleTailor() {
     if (!jd.trim()) { toast.error('Paste a job description first'); return }
     tailor(
-      { job_description: jd, job_title: jobTitle || undefined, company: company || undefined },
+      { job_description: jd, job_title: jobTitle || undefined, company: company || undefined, notes: notes || undefined },
       { onSuccess: (data) => { setResult(data); setExpanded(null) } }
     )
   }
@@ -288,6 +289,19 @@ function TailorPage() {
           rows={8}
           className={`${inputCls} resize-none dark:placeholder-slate-500`}
         />
+        <div>
+          <label className="mb-1.5 block text-xs font-medium text-slate-500 dark:text-slate-400">
+            Additional notes <span className="text-slate-400">(optional)</span>
+          </label>
+          <textarea
+            value={notes}
+            onChange={e => setNotes(e.target.value)}
+            placeholder="e.g. My BSc Computer Science & Informatics is equivalent to BSc CS/Engineering. I have 5 years AWS experience. Emphasise my FastAPI work…"
+            rows={3}
+            className={`${inputCls} resize-none dark:placeholder-slate-500`}
+          />
+          <p className="mt-1 text-xs text-slate-400">Use this to clarify equivalences, correct gaps, or guide the AI on what to emphasise.</p>
+        </div>
         <button onClick={handleTailor} disabled={isPending} className="primary-button w-full">
           {isPending
             ? <><Loader2 size={16} className="animate-spin" /> Tailoring your CV…</>
