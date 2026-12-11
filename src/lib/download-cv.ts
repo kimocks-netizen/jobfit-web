@@ -8,7 +8,6 @@ interface DownloadProfile {
   github_url?: string | null
   linkedin_url?: string | null
   portfolio_url?: string | null
-  [key: string]: unknown
 }
 
 export async function downloadCVAsPDF(
