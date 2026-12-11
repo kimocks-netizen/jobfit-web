@@ -169,12 +169,12 @@ function CVPage() {
           <div className="mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-white text-slate-900 shadow-xl" style={{ fontFamily: 'Inter, system-ui, sans-serif', colorScheme: 'light' }}>
 
             {/* Header banner */}
-            <div className="relative overflow-hidden" style={{ minHeight: '120px' }}>
+            <div className="relative" style={{ minHeight: '120px' }}>
               <img
                 src="/images/resume-header.png"
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
+                className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none select-none"
               />
               <div className="relative z-10 px-8 py-6 text-center text-black">
                 <h2 className="text-2xl font-black tracking-tight">{profile?.full_name ?? ''}</h2>
@@ -183,10 +183,10 @@ function CVPage() {
                 ) : null}
                 <div className="mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-xs font-medium text-black/60">
                   {profile?.location && <span>{profile.location}</span>}
-                  {profile?.email && <><span>·</span><span>{profile.email}</span></>}
-                  {profile?.github_url && <><span>·</span><a href={profile.github_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">GitHub</a></>}
-                  {profile?.linkedin_url && <><span>·</span><a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">LinkedIn</a></>}
-                  {profile?.portfolio_url && <><span>·</span><a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black">Portfolio</a></>}
+                  {profile?.email && <><span>·</span><a href={`mailto:${profile.email}`} className="underline underline-offset-2 hover:text-black">{profile.email}</a></>}
+                  {profile?.github_url && <><span>·</span><a href={profile.github_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black cursor-pointer">GitHub</a></>}
+                  {profile?.linkedin_url && <><span>·</span><a href={profile.linkedin_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black cursor-pointer">LinkedIn</a></>}
+                  {profile?.portfolio_url && <><span>·</span><a href={profile.portfolio_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-black cursor-pointer">Portfolio</a></>}
                 </div>
               </div>
             </div>
