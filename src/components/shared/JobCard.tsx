@@ -34,8 +34,10 @@ export function JobCard({ job, onClick, index = 0 }: { job: JobResult; onClick: 
     >
       {/* Applied ribbon */}
       {job.applied && (
-        <div className="pointer-events-none absolute -right-6 bottom-4 z-10 w-24 rotate-45 bg-emerald-500 py-0.5 text-center text-[9px] font-black uppercase tracking-widest text-white shadow-sm">
-          Applied
+        <div className="pointer-events-none absolute bottom-0 right-0 z-10 overflow-hidden">
+          <div className="translate-x-[29%] translate-y-[29%] rotate-[-45deg] bg-emerald-500 px-8 py-1 text-center text-[9px] font-black uppercase tracking-widest text-white shadow-sm">
+            Applied
+          </div>
         </div>
       )}
       <div className="flex items-start justify-between gap-2">

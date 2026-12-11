@@ -13,7 +13,7 @@ export const Route = createFileRoute('/_app/jobs')({
   component: JobsPage,
 })
 
-type SortKey = 'best_fit' | 'latest' | 'salary'
+type SortKey = 'best_fit' | 'latest' | 'salary' | 'applied'
 
 const PAGE_SIZES = [9, 18, 27, 36]
 const PAGE_SIZE = 9
@@ -23,6 +23,7 @@ function sortJobs(jobs: JobResult[], key: SortKey): JobResult[] {
     if (key === 'best_fit')  return (b.fit_score?.fit_pct ?? 0) - (a.fit_score?.fit_pct ?? 0)
     if (key === 'latest')    return new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime()
     if (key === 'salary')    return (b.salary_min ?? 0) - (a.salary_min ?? 0)
+    if (key === 'applied')   return (b.applied ? 1 : 0) - (a.applied ? 1 : 0)
     return 0
   })
 }
@@ -160,7 +161,7 @@ function JobsPage() {
                 <Star size={11} fill={starredOnly ? 'currentColor' : 'none'} /> Starred
               </button>
               <span className="text-slate-200 dark:text-slate-700">|</span>
-              {(['best_fit', 'latest', 'salary'] as SortKey[]).map(k => (
+              {(['best_fit', 'applied', 'latest', 'salary'] as SortKey[]).map(k => (
                 <button
                   key={k}
                   onClick={() => changeSort(k)}
@@ -170,7 +171,7 @@ function JobsPage() {
                       : 'border border-slate-200 text-slate-500 hover:border-brand-300 dark:border-slate-700 dark:text-slate-400'
                   }`}
                 >
-                  {k === 'best_fit' ? 'Best fit' : k === 'latest' ? 'Latest' : 'Salary'}
+                  {k === 'best_fit' ? 'Best fit' : k === 'applied' ? 'Applied' : k === 'latest' ? 'Latest' : 'Salary'}
                 </button>
               ))}
             </div>
